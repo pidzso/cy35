@@ -113,7 +113,7 @@ func fullBoxInF(N, d int, s []int) bool {
 	}
 	// orbits of Q: number of the orbit, and a permutation that sends the representative to Q
 	rep := make([]int32, 1<<uint(nQ))
-	from := make([]uint16, 1<<uint(nQ))
+	from := make([]uint32, 1<<uint(nQ)) // uint32: a deck of 9 cards has more than 65535 permutations
 	for i := range rep {
 		rep[i] = -1
 	}
@@ -126,7 +126,7 @@ func fullBoxInF(N, d int, s []int) bool {
 			z := apply(aQ[i], q)
 			if rep[z] < 0 {
 				rep[z] = int32(len(reps))
-				from[z] = uint16(i)
+				from[z] = uint32(i)
 			}
 		}
 		reps = append(reps, q)

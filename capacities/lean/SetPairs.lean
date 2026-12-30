@@ -222,7 +222,119 @@ theorem skew_no_stability {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) :
     rw [Finset.union_sdiff_of_subset (he _).1] at h3
     exact Finset.mem_compl.1 hx h3
 
+/-! ### The systems with one-point sets `B i` and `a` pairs -/
+
+/-- A system with parameters `(a, 1)` and `a` pairs: `B i = {q i}` with different points `q i`,
+and `A i` consists of the points `q l`, `l ≠ i`, and one more point `p i`, which is none of the
+points `q k`. -/
+theorem one_point_system {a : ℕ} {γ : Type*} [DecidableEq γ] {A B : Fin a → Finset γ}
+    (sys : IsSystem a 1 A B) :
+    ∃ q p : Fin a → γ, Function.Injective q ∧ (∀ i k, p i ≠ q k) ∧ (∀ i, B i = {q i}) ∧
+      ∀ i, A i = insert (p i) ((Finset.univ.erase i).image q) := by
+  have hB : ∀ i, ∃ x, B i = {x} := fun i => Finset.card_eq_one.1 (sys.cardB i)
+  choose q hq using hB
+  have hmem : ∀ i k, i ≠ k → q k ∈ A i := by
+    intro i k hik
+    have := sys.cross i k hik
+    rw [hq, Finset.disjoint_singleton_right] at this
+    exact not_not.1 this
+  have hnot : ∀ i, q i ∉ A i := by
+    intro i
+    have := sys.disj i
+    rwa [hq, Finset.disjoint_singleton_right] at this
+  have hinj : Function.Injective q := by
+    intro i k h
+    by_contra hik
+    exact hnot i (h ▸ hmem i k hik)
+  have himg : ∀ k : Fin a, ((Finset.univ.erase k).image q).card = a - 1 := by
+    intro k
+    rw [Finset.card_image_of_injective _ hinj, Finset.card_erase_of_mem (Finset.mem_univ k)]
+    simp
+  have hsub : ∀ k : Fin a, (Finset.univ.erase k).image q ⊆ A k := by
+    intro k x hx
+    obtain ⟨l, hl, rfl⟩ := Finset.mem_image.1 hx
+    exact hmem k l (Finset.ne_of_mem_erase hl).symm
+  have hrest : ∀ k : Fin a, ∃ x, A k \ (Finset.univ.erase k).image q = {x} := by
+    intro k
+    apply Finset.card_eq_one.1
+    rw [Finset.card_sdiff_of_subset (hsub k), sys.cardA, himg]
+    have := k.2
+    omega
+  choose p hp using hrest
+  have hpA : ∀ k, p k ∈ A k ∧ p k ∉ (Finset.univ.erase k).image q := fun k => by
+    have h : p k ∈ A k \ (Finset.univ.erase k).image q := by
+      rw [hp k]
+      exact Finset.mem_singleton_self _
+    exact Finset.mem_sdiff.1 h
+  refine ⟨q, p, hinj, fun i k h => ?_, hq, fun i => ?_⟩
+  · by_cases hik : k = i
+    · refine hnot i ?_
+      rw [← hik, ← h, hik]
+      exact (hpA i).1
+    · refine (hpA i).2 ?_
+      rw [h]
+      exact Finset.mem_image_of_mem q (Finset.mem_erase.2 ⟨hik, Finset.mem_univ k⟩)
+  · rw [Finset.insert_eq, ← hp i, Finset.sdiff_union_of_subset (hsub i)]
+
+/-- Conversely every such choice of points is a system with parameters `(a, 1)` and `a` pairs, and
+the unions of two of its pairs are equal if and only if their points `p i` are equal. -/
+theorem one_point_system_conv {a : ℕ} {γ : Type*} [DecidableEq γ] {q p : Fin a → γ}
+    (hq : Function.Injective q) (hpq : ∀ i k, p i ≠ q k) :
+    IsSystem a 1 (fun i => insert (p i) ((Finset.univ.erase i).image q)) (fun i => {q i}) ∧
+      ∀ i k, insert (p i) ((Finset.univ.erase i).image q) ∪ {q i} =
+        insert (p k) ((Finset.univ.erase k).image q) ∪ {q k} ↔ p i = p k := by
+  have hp : ∀ i (s : Finset (Fin a)), p i ∉ s.image q := by
+    intro i s h
+    obtain ⟨l, _, hl⟩ := Finset.mem_image.1 h
+    exact hpq i l hl.symm
+  have hU : ∀ i, insert (p i) ((Finset.univ.erase i).image q) ∪ {q i} =
+      insert (p i) (Finset.univ.image q) := by
+    intro i
+    refine Finset.Subset.antisymm (fun x hx => ?_) (fun x hx => ?_)
+    · rcases Finset.mem_union.1 hx with h | h
+      · rcases Finset.mem_insert.1 h with h | h
+        · exact Finset.mem_insert.2 (Or.inl h)
+        · exact Finset.mem_insert_of_mem (Finset.image_subset_image (Finset.erase_subset _ _) h)
+      · rw [Finset.mem_singleton.1 h]
+        exact Finset.mem_insert_of_mem (Finset.mem_image_of_mem q (Finset.mem_univ i))
+    · rcases Finset.mem_insert.1 hx with h | h
+      · exact Finset.mem_union_left _ (Finset.mem_insert.2 (Or.inl h))
+      · obtain ⟨l, _, rfl⟩ := Finset.mem_image.1 h
+        by_cases hl : l = i
+        · rw [hl]
+          exact Finset.mem_union_right _ (Finset.mem_singleton_self _)
+        · exact Finset.mem_union_left _ (Finset.mem_insert_of_mem
+            (Finset.mem_image_of_mem q (Finset.mem_erase.2 ⟨hl, Finset.mem_univ l⟩)))
+  refine ⟨⟨fun i => ?_, fun i => Finset.card_singleton _, fun i => ?_, fun i k hik => ?_⟩,
+    fun i k => ?_⟩
+  · show (insert (p i) ((Finset.univ.erase i).image q)).card = a
+    rw [Finset.card_insert_of_notMem (hp i _), Finset.card_image_of_injective _ hq,
+      Finset.card_erase_of_mem (Finset.mem_univ i), Finset.card_univ, Fintype.card_fin]
+    have := i.2
+    omega
+  · show Disjoint (insert (p i) ((Finset.univ.erase i).image q)) {q i}
+    rw [Finset.disjoint_singleton_right, Finset.mem_insert]
+    rintro (h | h)
+    · exact hpq i i h.symm
+    · obtain ⟨l, hl, e⟩ := Finset.mem_image.1 h
+      exact Finset.ne_of_mem_erase hl (hq e)
+  · show ¬ Disjoint (insert (p i) ((Finset.univ.erase i).image q)) {q k}
+    rw [Finset.disjoint_singleton_right, not_not]
+    exact Finset.mem_insert_of_mem
+      (Finset.mem_image_of_mem q (Finset.mem_erase.2 ⟨hik.symm, Finset.mem_univ k⟩))
+  · rw [hU i, hU k]
+    constructor
+    · intro h
+      have h1 : p i ∈ insert (p k) (Finset.univ.image q) := by
+        rw [← h]
+        exact Finset.mem_insert_self _ _
+      exact (Finset.mem_insert.1 h1).resolve_right (hp i _)
+    · intro h
+      rw [h]
+
 end SetPairs
 
 #print axioms SetPairs.stability_attained
 #print axioms SetPairs.skew_no_stability
+#print axioms SetPairs.one_point_system
+#print axioms SetPairs.one_point_system_conv

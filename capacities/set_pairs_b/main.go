@@ -114,6 +114,9 @@ func columns(s sys, n int, col []int) string {
 	sort.Slice(codes, func(x, y int) bool { return codes[x] < codes[y] })
 	b := make([]byte, 0, 4*n)
 	for _, c := range codes {
+		if c == 0 {
+			continue // a number that is no point of the system (a gap in the numbers of the data file) is left out
+		}
 		b = append(b, byte(c>>24), byte(c>>16), byte(c>>8), byte(c))
 	}
 	return string(b)
@@ -196,6 +199,9 @@ func smallSets(n, k int, f func(uint64)) {
 // f for all pairs that can be added; the new points have the numbers n, n+1, ...
 func addPair(s sys, a, b int, f func(pair)) {
 	n := npts(s)
+	if len(s) >= 16 || n+a+b > 64 {
+		panic("more than 16 pairs or 64 points: the masks have 32 and 64 bits")
+	}
 	var As, Bs []uint64
 	smallSets(n, a, func(m uint64) {
 		for _, p := range s {

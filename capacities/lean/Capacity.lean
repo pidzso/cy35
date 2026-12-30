@@ -1018,6 +1018,43 @@ theorem equal_unions {a b N : ℕ} {A B : Fin N → Finset γ} (sys : IsSystem a
     rw [hall]; exact Finset.mem_univ k
   exact (Finset.mem_filter.1 hk).2.symm
 
+/-- A system with parameters `(a, b)` and `C(a+b,a)` pairs is the full system on a set `S` of
+`a + b` points: every pair is `(T, S \ T)` for an `a`-subset `T` of `S`, different pairs have
+different first sets, and every `a`-subset of `S` is the first set of a pair. -/
+theorem full_system {a b N : ℕ} {A B : Fin N → Finset γ} (sys : IsSystem a b A B)
+    (hN : N = (a + b).choose a) :
+    ∃ S : Finset γ, S.card = a + b ∧ (∀ i, A i ⊆ S ∧ B i = S \ A i) ∧ Function.Injective A ∧
+      ∀ T, T ⊆ S → T.card = a → ∃ i, A i = T := by
+  have hpos : 0 < N := hN ▸ Nat.choose_pos (Nat.le_add_right a b)
+  obtain ⟨S, hSdef⟩ : ∃ S : Finset γ, S = A ⟨0, hpos⟩ ∪ B ⟨0, hpos⟩ := ⟨_, rfl⟩
+  have hS : S.card = a + b := by
+    rw [hSdef, Finset.card_union_of_disjoint (sys.disj _), sys.cardA, sys.cardB]
+  have hU : ∀ i, A i ∪ B i = S := fun i => by
+    rw [hSdef]
+    exact equal_unions sys hN i _
+  have hAB : ∀ i, A i ⊆ S ∧ B i = S \ A i := fun i =>
+    ⟨by rw [← hU i]; exact Finset.subset_union_left,
+      by rw [← hU i, Finset.union_sdiff_cancel_left (sys.disj i)]⟩
+  have hinj : Function.Injective A := by
+    intro i k h
+    by_contra hik
+    apply sys.cross i k hik
+    rw [(hAB k).2, ← h]
+    exact Finset.disjoint_sdiff
+  refine ⟨S, hS, hAB, hinj, fun T hT hTc => ?_⟩
+  have hsub : Finset.univ.image A ⊆ S.powersetCard a := by
+    intro U hU'
+    obtain ⟨i, _, rfl⟩ := Finset.mem_image.1 hU'
+    exact Finset.mem_powersetCard.2 ⟨(hAB i).1, sys.cardA i⟩
+  have heq := Finset.eq_of_subset_of_card_le hsub (by
+    rw [Finset.card_powersetCard, hS, Finset.card_image_of_injective _ hinj, Finset.card_univ,
+      Fintype.card_fin, hN])
+  have hT' : T ∈ Finset.univ.image A := by
+    rw [heq]
+    exact Finset.mem_powersetCard.2 ⟨hT, hTc⟩
+  obtain ⟨i, _, hi⟩ := Finset.mem_image.1 hT'
+  exact ⟨i, hi⟩
+
 end Bollobas
 
 /-! ### Upper bounds without a hypothesis -/
@@ -1043,6 +1080,18 @@ theorem secondPartner_lt {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) :
       rw [Finset.union_comm _ A', Finset.union_comm _ (A v)]
       exact e2.trans e1.symm
     exact hne (eq_of_union_eq hd.symm (sys.disj v).symm h3)
+
+/-- The first part of the stability theorem if one of the two sizes is at most 1: a system with
+unequal unions has fewer than `C(a+b,a)` pairs. No hypothesis. -/
+theorem stability_min_le_one {a b : ℕ} (hab : min a b ≤ 1) : SetPairStability a b := by
+  intro n N A B sys hu
+  left
+  have h1 := bollobas sys
+  have h2 : N ≠ (a + b).choose a := by
+    intro hN
+    obtain ⟨i, k, hik⟩ := hu
+    exact hik (equal_unions sys hN i k)
+  omega
 
 /-- With a card left over, `C(a+b,a)` values are out of reach. -/
 theorem wcap_lt_choose {a b d N : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) (hd : a + b + 1 ≤ d)
@@ -1273,6 +1322,36 @@ theorem wcap_lower {a b d N : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) (hd : a + b + 1
   · rw [min_eq_left h, Nat.choose_symm_add, Nat.add_comm a b] at hN
     exact (wcap_lower_aux hb ha (by omega) hN1 hN).swap
 
+theorem add_le_choose {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) : a + b ≤ (a + b).choose a := by
+  obtain ⟨a, rfl⟩ : ∃ a', a = a' + 1 := ⟨a - 1, by omega⟩
+  clear ha
+  induction a with
+  | zero => simp
+  | succ a ih =>
+    have h1 : (a + 1 + 1 + b).choose (a + 1 + 1) =
+        (a + 1 + b).choose (a + 1) + (a + 1 + b).choose (a + 1 + 1) := by
+      rw [show a + 1 + 1 + b = (a + 1 + b) + 1 by omega, Nat.choose_succ_succ]
+    have h2 : 0 < (a + 1 + b).choose (a + 1 + 1) := Nat.choose_pos (by omega)
+    omega
+
+/-- With a card left over the full box is in the closure for `max(a,b)` values. -/
+theorem wcap_ge_max {a b d : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) (hd : a + b + 1 ≤ d) :
+    FullBoxInClosure a b d (max a b) := by
+  have h := add_le_choose ha hb
+  refine wcap_lower ha hb hd (le_max_of_le_left ha) ?_
+  rcases le_total a b with h' | h'
+  · rw [max_eq_right h', min_eq_left h']; omega
+  · rw [max_eq_left h', min_eq_right h']; omega
+
+/-- The weak side of Theorem C: for a deck of more than `2ab` cards the full box is in the closure
+for `max(a,b)` values. -/
+theorem wcap_ge_max_large {a b d : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) (hd : 2 * a * b < d) :
+    FullBoxInClosure a b d (max a b) := by
+  obtain ⟨a, rfl⟩ : ∃ a', a = a' + 1 := ⟨a - 1, by omega⟩
+  obtain ⟨b, rfl⟩ : ∃ b', b = b' + 1 := ⟨b - 1, by omega⟩
+  refine wcap_ge_max ha hb ?_
+  nlinarith [Nat.zero_le (a * b)]
+
 /-- The exact weak capacity, given the stability theorem for set-pair systems. -/
 theorem wcap_exact_of_stability {a b d N : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) (hd : a + b + 1 ≤ d)
     (hN1 : 1 ≤ N) (h : SetPairStability a b) :
@@ -1354,8 +1433,12 @@ end CardBoxes
 #print axioms CardBoxes.wcap_upper_of_stability
 #print axioms CardBoxes.bollobas
 #print axioms CardBoxes.equal_unions
+#print axioms CardBoxes.full_system
+#print axioms CardBoxes.stability_min_le_one
 #print axioms CardBoxes.wcap_lt_choose
 #print axioms CardBoxes.wcap_lower
+#print axioms CardBoxes.wcap_ge_max
+#print axioms CardBoxes.wcap_ge_max_large
 #print axioms CardBoxes.wcap_exact_of_stability
 #print axioms CardBoxes.wcap_exact_min_one
 #print axioms CardBoxes.wcap_no_card_left

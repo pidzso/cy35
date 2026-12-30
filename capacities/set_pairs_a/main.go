@@ -195,13 +195,14 @@ func extend(s system, k, a, b int, emit func(system)) {
 	rec(0, a, b, all, all)
 }
 
-// canonical forms of the systems of type (a,b) in the data file
-func listed(a, b int) map[string]bool {
+// canonical forms of the systems of type (a,b) in the data file, and the number of lines of this type
+func listed(a, b int) (map[string]bool, int) {
 	text, err := os.ReadFile("../data/extremal_systems.txt")
 	if err != nil {
 		panic(err)
 	}
 	r := map[string]bool{}
+	lines := 0
 	for _, line := range strings.Split(string(text), "\n") {
 		head, tail, _ := strings.Cut(strings.TrimSpace(line), ":")
 		if strings.TrimSpace(head) != fmt.Sprintf("%d %d", a, b) {
@@ -223,8 +224,9 @@ func listed(a, b int) map[string]bool {
 			s = append(s, c)
 		}
 		r[canon(s, len(pairs))] = true
+		lines++
 	}
-	return r
+	return r, lines
 }
 
 func show(s system, k int) string {
@@ -260,6 +262,9 @@ func check(a, b, max, number int, equal bool) bool {
 	level := map[string]bool{canon(first, 1): true}
 	k := 1
 	for {
+		if k >= 16 {
+			panic("more than 16 pairs: a word of 2-bit letters has 32 bits")
+		}
 		next := map[string]bool{}
 		for key := range level {
 			s := decode(key)
@@ -289,8 +294,8 @@ func check(a, b, max, number int, equal bool) bool {
 	}
 	ok := k == max && len(keys) == number
 	fmt.Printf("  expected %d pairs and %d systems: %v\n", max, number, ok)
-	if l := listed(a, b); len(l) > 0 {
-		same := len(l) == len(level)
+	if l, lines := listed(a, b); lines > 0 {
+		same := len(l) == len(level) && lines == len(level)
 		for key := range l {
 			same = same && level[key]
 		}
