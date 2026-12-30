@@ -1,0 +1,716 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=1in,vmargin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{plain}
+\newtheorem{mainthm}{Theorem}
+\renewcommand{\themainthm}{\Alph{mainthm}}
+
+\newcommand{\eps}{\varepsilon}
+\newcommand{\kap}{\kappa}
+\newcommand{\FF}{\mathcal F}
+\newcommand{\st}[4]{\langle #1,#2,#3;#4\rangle}
+\newcommand{\near}[3]{\langle #1,#2,#3\rangle_N}
+\newcommand{\ev}[1]{\textbf{#1}:~}
+
+\title{Solvable and unsolvable deals in the best-card\\ Russian cards problem}
+\author{Bal\'azs Pej\'o\\[2pt] {\small CrySyS Lab, Budapest University of Technology and Economics, Budapest, Hungary}\\ {\small\texttt{pejo@crysys.hu}}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Alice, Bob and an eavesdropper, Eve, hold $a$, $b$ and $e$ cards of a linearly ordered deck. By public announcements Alice and Bob want to learn the best card that Eve does not hold and who holds it, while Eve must never learn the holder. Van Ditmarsch, Fern\'andez-Duque, Sundararajan and Suresh introduced this problem and asked whether the types $(3,2,1)$ and $(4,3,2)$ are solvable. We prove that $(a,b,e)$ is solvable whenever $a,b\ge e+1$, so both are. It is also solvable if $b\ge2$ and $a\ge e(e+1)/2+2$, and if $a\ge e+\ell+1$ and $b\ge\ell+1$, where $\ell=\lceil\log_2(e+1)\rceil$. In the last case the deck can be linear in $e$ while Eve holds more cards than Bob, which was a second question of these authors. In the other direction, for $e\ge1$ no type with $a=1$ or $b=1$ is solvable, and for $e\ge2$ the types $(2,2,e)$, $(3,2,e)$ and $(2,3,e)$ are unsolvable. Hence for given $b,e\ge1$ some type $(a,b,e)$ is solvable if and only if $b\ge2$. For $m$ players we show that one hand of $e+K(m-1)+1$ cards and other hands of $K+1$ cards suffice, where $K=\lceil\log_2(m(e+1))\rceil$.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Russian cards problem, best card, deal of cards, secret bit, public announcement, unconditional security, card protocol.
+
+\noindent\textbf{MSC 2020:} 94A60 (primary); 68P25, 68R05 (secondary).
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{The question}
+
+In the \emph{Russian cards problem} the cards of a known deck are dealt to Alice, Bob and an eavesdropper, Eve. Alice and Bob want to tell each other their hands by public announcements, and Eve, who hears everything and knows how the announcements are made, must not learn the holder of any card that is not hers. Van Ditmarsch, Fern\'andez-Duque, Sundararajan and Suresh \cite{DFSS} introduced a variant in which less has to be told. The cards are ranked, and Alice and Bob want to know only the \emph{best card}, that is, the best among the cards that Eve does not hold, and which of them holds it. Eve must not learn who holds the best card. Everything else may become public.
+
+We write $(a,b,e)$ for the \emph{type} of a deal in which Alice, Bob and Eve hold $a$, $b$ and $e$ cards. The deck is $\{0,1,\dots,a+b+e-1\}$, and $0$ is the highest rank. Eve holds $e$ cards, so the best card is one of $0,\dots,e$. These cards are called \emph{good}, the others \emph{bad}. The security is \emph{possibilistic}: Eve may find one holder more likely than the other, but she must never be able to exclude one of them. A type is \emph{solvable} if there is a protocol, with a bounded number of announcements, that always ends with both players knowing the best card and its holder, and that is secure at every moment. Exact definitions are in Section~\ref{sec:boxes}.
+
+Corollary~6.3 of \cite{DFSS} states that $(a,b,e)$ is solvable if $a,b\ge e+1+\ell$ with one of the inequalities strict, where $\ell=\lceil\log_2(e+1)\rceil$ (see Section~\ref{sec:remark}). The authors write that they do not know whether $(3,2,1)$ or $(4,3,2)$ is solvable. They also ask whether there are protocols in which Eve holds more cards than one or more of the players while the size of the deck is linear in $e$. We answer the first question, and we answer the second one for two players and for more than two players. We also prove that certain types are not solvable.
+
+\begin{example}[A protocol for $(3,2,1)$]\label{ex:321}
+The deck is $0,1,\dots,5$, the good cards are $0$ and $1$. Alice holds three cards, so she holds at least one of the four bad cards $2,3,4,5$, and she misses at least one of them.
+\begin{enumerate}
+\item Alice names two bad cards $u<v$ of which she holds exactly one, and says: ``I hold exactly one of $u,v$.''
+\item Bob answers ``I hold neither'' or ``I hold the other one''. In the second case he adds whether the following statement is true or false: ``I hold $u$ if and only if I hold $0$.''
+\item If Bob holds neither, then Eve holds the other card. She has no further card, so the best card is $0$, and Alice and Bob see in their own hands who holds it. If Bob holds the other one, then Alice knows which of $u,v$ he holds. So she learns from his statement whether he holds $0$. She says ``the best card is $0$'' if she or Bob holds $0$, and ``the best card is $1$'' otherwise.
+\end{enumerate}
+Suppose for example that Alice holds $1,2,4$, Bob holds $0,3$ and Eve holds $5$. Alice names $2,3$, Bob says that he holds the other one and that the statement is false, and Alice concludes that he holds $0$. Eve cannot exclude that Alice holds $0,1,3$ and Bob holds $2,4$, since this deal allows the same announcements, and there Alice holds the best card. In general, if Bob holds one of $u,v$, then Eve does not know which, and for either holder of the best card there is an owner of $u$ that makes Bob's statement come out as announced. A secret bit, the owner of $u$, hides the answer to the question that matters.
+\end{example}
+
+\subsection{Results}
+
+We count the announcements of both players. The players take turns, a pass counts as an announcement, and it is public when the exchange ends. The player with the longer hand begins. If the other player has to begin, the bounds below grow by one.
+
+\begin{mainthm}\label{thm:A}
+Let $e\ge1$. If $a,b\ge e+1$, then $(a,b,e)$ is solvable. In particular $(3,2,1)$ and $(4,3,2)$ are solvable. At most $2e+1$ announcements are needed if one of the hands has at least $e+2$ cards, and at most $2e+5$ if $a=b=e+1$.
+\end{mainthm}
+
+The second theorem concerns short hands. By symmetry it is enough to state it with the longer hand first.
+
+\begin{mainthm}\label{thm:B}
+Let $e\ge1$.
+\begin{enumerate}
+\item[(i)] If $b\ge2$ and $a\ge \frac{e(e+1)}2+2$, then $(a,b,e)$ is solvable with at most $2e+1$ announcements.
+\item[(ii)] Let $\mu\ge2$ and $t\ge1$ be integers with $\mu^t\ge e+1$. If $b\ge t+1$ and $a\ge(\mu-1)(e+t-1)+2$, then $(a,b,e)$ is solvable with at most $2(e+t)-1$ announcements. In particular, with $\ell=\lceil\log_2(e+1)\rceil$, the inequalities $a\ge e+\ell+1$ and $b\ge\ell+1$ suffice.
+\end{enumerate}
+\end{mainthm}
+
+The last statement of (ii) gives solvable types with a deck of $2e+2\ell+2$ cards. For $e\ge5$ Eve then holds more cards than Bob. An example is $(9,4,5)$, with $18$ cards.
+
+\begin{mainthm}\label{thm:C}
+The following statements hold.
+\begin{enumerate}
+\item[(i)] For all $a,b,e\ge1$ the types $(a,1,e)$ and $(1,b,e)$ are unsolvable.
+\item[(ii)] For all $e\ge2$ the types $(2,2,e)$, $(3,2,e)$ and $(2,3,e)$ are unsolvable.
+\item[(iii)] Let $b,e\ge1$. There is an $a$ such that $(a,b,e)$ is solvable if and only if $b\ge2$. The type $(a,b,1)$ is solvable if and only if $a,b\ge2$.
+\end{enumerate}
+\end{mainthm}
+
+Part (ii) rests on exact computations for the types $(2,2,2)$ and $(3,2,2)$, with decks of six and seven cards, described in Section~\ref{sec:comp}. All other statements in Theorems~\ref{thm:A} to~\ref{thm:D} are proved by hand. For $(1,1,1)$ unsolvability is known, since there Alice and Bob cannot isolate any secret \cite[Section~4]{BHW}. For one card each and any $e\ge1$, Fischer and Wright \cite[Theorem~4.3]{FW91} state without proof that no perfectly secret key exists. To our knowledge, Theorem~\ref{thm:C} is the first impossibility result for the best-card problem beyond the type $(1,1,1)$.
+
+For $m$ players $P_0,\dots,P_{m-1}$ the type $(h_0,\dots,h_{m-1};e)$ gives the sizes of their hands and of Eve's hand. All players must learn the best card and its holder, and Eve must consider every player a possible holder.
+
+\begin{mainthm}\label{thm:D}
+Let $m\ge2$ and $e\ge0$, and put $K=\lceil\log_2(m(e+1))\rceil$.
+\begin{enumerate}
+\item[(i)] If $h_0\ge e+K(m-1)+1$ and $h_j\ge K+1$ for $1\le j\le m-1$, then $(h_0,\dots,h_{m-1};e)$ is solvable.
+\item[(ii)] Let $e\ge1$ and let $h_1,\dots,h_{m-1}\ge1$ be fixed. If all of them are at least $2$, then $(h_0,\dots,h_{m-1};e)$ is solvable for all sufficiently large $h_0$. If one of them is $1$, then it is unsolvable for every $h_0$.
+\item[(iii)] If $m=3$ and every hand has at least $e+K+\lceil K/2\rceil+1$ cards, then $(h_0,h_1,h_2;e)$ is solvable.
+\end{enumerate}
+\end{mainthm}
+
+In (i) the deck can be as small as $2e+2K(m-1)+m$. For a fixed number of players it is linear in $e$, and all players but one hold only $K+1$ cards. In (iii) we have $K=3$ for $e=1$ and $K=4$ for $e=2$, so seven and nine cards in each hand are enough. The corresponding numbers in Corollary~7.3 of \cite{DFSS} are $9$ and $11$.
+
+Figure~\ref{fig:map} shows what is known for $e=5$. The two ends of the picture are Theorem~\ref{thm:C}\,(i) and Theorem~\ref{thm:A}. The region between them, where a hand has at least two and at most $e$ cards, is only partly understood.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.42,every node/.style={font=\footnotesize}]
+\foreach \b/\s in {2/17,3/14,4/9,5/9,6/6,7/6,8/6,9/4,10/4,11/4,12/4,13/4,14/3,15/3,16/3,17/2,18/2}{\fill[black!16] (\s-1,\b-1) rectangle (18,\b);}
+\foreach \b/\s/\t in {3/10/13,4/8/8,5/8/8,8/4/5,10/3/3,11/3/3,12/3/3,13/3/3}{\fill[black!38] (\s-1,\b-1) rectangle (\t,\b);}
+\fill[black!85] (0,0) rectangle (18,1); \fill[black!85] (0,0) rectangle (1,18); \fill[black!85] (1,1) rectangle (2,2); \fill[black!85] (2,1) rectangle (3,2); \fill[black!85] (1,2) rectangle (2,3);
+\draw[black!45,very thin] (0,0) grid (18,18);
+\draw[thick] (0,0) rectangle (18,18);
+\draw[very thick,dashed] (5,0)--(5,18); \draw[very thick,dashed] (0,5)--(18,5);
+\foreach \x in {1,...,18}{\node at (\x-0.5,-0.55) {\x}; \node at (-0.6,\x-0.5) {\x};}
+\node at (9,-1.6) {$a$}; \node at (-1.7,9) {$b$};
+\begin{scope}[xshift=20cm,yshift=12cm]
+\fill[black!16] (0,3) rectangle (1,4); \draw (0,3) rectangle (1,4); \node[right] at (1.3,3.5) {solvable, Theorems~\ref{thm:A} and \ref{thm:B}};
+\fill[black!38] (0,1) rectangle (1,2); \draw (0,1) rectangle (1,2); \node[right] at (1.3,1.5) {solvable, Table~\ref{tab:least}};
+\fill[black!85] (0,-1) rectangle (1,0); \draw (0,-1) rectangle (1,0); \node[right] at (1.3,-0.5) {unsolvable, Theorem~\ref{thm:C}};
+\draw (0,-3) rectangle (1,-2); \node[right] at (1.3,-2.5) {open};
+\end{scope}
+\end{tikzpicture}
+\caption{The types $(a,b,5)$ with $a,b\le18$. The dashed lines separate the hands of at most $e=5$ cards from the longer ones.}\label{fig:map}
+\end{figure}
+
+\subsection{Relation to earlier work}
+
+\emph{The source.} Besides the bound $a,b\ge e+1+\ell$, van Ditmarsch et al.\ \cite{DFSS} import solvable types from the all-card problem, where the hands themselves are communicated. For $e=1$ and $e=2$ this gives all types with $a,b\ge e+2$ (their Proposition~3.7). Among these there are types in which Eve holds more cards than one of the players, but the deck is then at least quadratic in $e$ (their Proposition~3.9). For three and more players they use protocols that create shared bits. In Section~\ref{sec:remark} we make a remark on one of these protocols.
+
+\emph{The all-card problem.} Albert et al.\ \cite{AAADH} proved that the type $(a,2,1)$ has an all-card solution in two announcements if and only if $a\equiv0,4\pmod 6$. An all-card solution is a best-card solution, and for the best card a player can throw away superfluous bad cards \cite[Propositions~3.1 and~3.6]{DFSS}. So the types $(a,2,1)$ with $a\ge4$ follow from these papers, although this is not stated there, and among the types with $e=1$ and $a,b\ge2$ only $(2,2,1)$, $(3,2,1)$ and $(2,3,1)$ remain. Proposition~7 of \cite{AAADH} passes from $(a,b,e+1)$ to $(a,b,e)$ for two-step all-card protocols. Lemma~\ref{lem:pred} is the corresponding step for the best card. If Alice and Bob want to share any secret, not necessarily the holder of the best card, then $a,b\ge e+1$ is known to suffice \cite[Theorem~2]{ACDFJS}.
+
+\emph{Secret bits.} The question ``I hold exactly one of $u,v$'' and the loss of one card of Eve when the answer is no are due to Fischer, Paterson and Rackoff \cite{FPR}. They also use a shared random residue as a mask for a message. They proved that a perfectly secret bit can be created if $a,b\ge1$ and $a+b\ge e+2$. This condition holds for $(2,2,2)$ and $(3,2,2)$, and it holds for $(a,1,e)$ if $a\ge e+1$. So in these unsolvable types the players can create a secret, but not one that hides who holds the best card. In the protocols for short hands Alice says that she holds all cards of a set $U$ but one. That cards of which Eve holds none give a many-valued key is used in \cite{FPR} for a whole deck and in \cite{KMN} for a set of cards. For more than two players, Fischer and Wright \cite{FW91} connect the players by shared bits until they form a connected graph, and Mizuki, Shizuya and Nishizeki \cite{MSN} determine when questions about pairs give a spanning tree. We use trees of shared keys in the same way.
+
+\emph{The recursion.} Section~\ref{sec:boxes} describes solvable types by a recursion on sets of hands. It is a version of a theorem of Beaver, Haber and Winkler \cite[Theorem~4.2]{BHW} on the isolation of a common secret. They too judge secrecy by certainty and not by probability. In their setting any secret is accepted and Eve holds no cards.
+
+\emph{A companion paper.} The author's paper \cite{Pcap} treats a different question about the same deals: how large a common secret can be if it need not be about the best card, in the model where Eve sees only the conversation.
+
+\subsection{Idea of the proofs}
+
+A state of the play consists of a \emph{rest deck}, the cards that still matter, and a \emph{key}, a secret value shared by the players. The $\eps+1$ lowest cards of the rest deck are called \emph{live}, where $\eps$ is the number of its cards that Eve holds. The best card is live. In a \emph{question} Alice says that she holds all cards but one of a set $U$ of cards that are not live. If Bob does not hold the missing card, then Eve has lost a card. If he does, then the missing card is a new part of the key. A key with more than $\eps$ values can hide the best card of a player, and a smaller key can hide a part of this information. This gives Theorem~\ref{thm:B}, and Theorem~\ref{thm:A} if a hand has at least $e+2$ cards. If $a=b=e+1$, a player may hold no card that is not live and then cannot ask. In this case Bob first restricts his hand publicly in such a way that nothing has to be asked when Alice holds only live cards, and an induction leads to one finite state with five cards.
+
+For Theorem~\ref{thm:C}\,(i) we find a property of a set of possible deals that every solvable set has and the set of all deals lacks. With more than two players, a new difficulty is that a question may be answered again and again by the same player. We let a player \emph{retire} when he shares enough keys: he names a set that contains his remaining hand, and after that he cannot hold the missing card of a question.
+
+Section~\ref{sec:boxes} gives the definitions and the recursion. Section~\ref{sec:states} contains the rules for two players, Sections~\ref{sec:large} and~\ref{sec:short} the proofs of Theorems~\ref{thm:A} and~\ref{thm:B}, Section~\ref{sec:imp} that of Theorem~\ref{thm:C}, and Section~\ref{sec:many} that of Theorem~\ref{thm:D}. Section~\ref{sec:remark} is the remark on the protocol of \cite{DFSS}. Section~\ref{sec:comp} describes the computations, and Section~\ref{sec:open} lists open questions.
+
+\section{Protocols and boxes}\label{sec:boxes}
+
+\subsection{Protocols}
+
+Let $m\ge2$ and let $\tau=(h_0,\dots,h_{m-1};e)$ be a type, with $h_i\ge1$ and $e\ge0$; in \cite{DFSS} also $e\ge1$ is assumed. For $m=2$ we write $(a,b,e)$ and call the players Alice and Bob. A \emph{deal} gives disjoint hands $A_0,\dots,A_{m-1}$ with $|A_i|=h_i$ to the players, and the remaining $e$ cards of the deck form Eve's hand $E$. The \emph{best card} of the deal is $\min(\bigcup A_i)$, and the player who holds it is its \emph{owner}.
+
+The following definition is that of \cite[Definitions~2.3 to~2.7]{DFSS} in other words. The players take turns in the order $P_0,\dots,P_{m-1},P_0,\dots$. At his turn a player makes a public announcement and a private note. A \emph{protocol} prescribes for every turn a set of allowed pairs of an announcement and a note. This set depends only on the hand of the player, his earlier notes and all earlier announcements. The player chooses any element of the set. If the set is empty, the exchange ends. The number of turns must be bounded. One of the announcements is ``pass''. The \emph{run} is the list of the announcements made so far.
+
+A player is \emph{informed} at the end if all deals that fit his hand, his notes and the run have the same best card and the same owner. The protocol is \emph{secure} if at every moment, for Eve's hand $E$, the run and every player $P_j$, there is a deal with Eve's hand $E$ that allows this run and in which $P_j$ owns the best card. The type $\tau$ is \emph{solvable} if there is a secure protocol for it in which every player is informed at every end.
+
+The definition allows that a player ends the exchange for some of his hands only and that the others do not notice this. We call this a \emph{silent} stop. A stop is \emph{public} if the run shows that the exchange has ended. All protocols of this paper have public stops. All impossibility results hold for silent stops as well.
+
+\subsection{Boxes}
+
+\begin{definition}\label{def:box}
+A \emph{box} is a product $X=X_0\times\dots\times X_{m-1}$ of sets $X_i$ of hands of $P_i$. A \emph{deal of the box} is a deal with $A_i\in X_i$ for all $i$. A hand of a player or of Eve \emph{occurs} in the box if it belongs to a deal of the box. A hand of a player that occurs is \emph{informed} if all deals of the box with this hand have the same best card and the same owner. The box is \emph{secure} if for every hand $E$ of Eve that occurs and every player $P_j$ there is a deal of the box with Eve's hand $E$ in which $P_j$ owns the best card. A \emph{good leaf} is a secure box in which every hand of a player that occurs is informed.
+\end{definition}
+
+Let $\FF$ be the least family of boxes that contains the good leaves and satisfies the following condition: if $X_i$ is a finite union of sets $X_i^1,\dots,X_i^k$ and the boxes that arise from $X$ when $X_i$ is replaced by $X_i^s$ are in $\FF$ for $s=1,\dots,k$, then $X$ is in $\FF$. The sets $X_i^s$ need not be disjoint.
+
+Let $\FF'$ be the least family that contains the good leaves and satisfies the following condition: if $X$ is secure, $X_i=X_i^0\cup X_i^1\cup\dots\cup X_i^k$, the box with $X_i^s$ in place of $X_i$ is in $\FF'$ for $s=1,\dots,k$, and in every deal of $X$ in which the hand of $P_i$ belongs to $X_i^0$ all hands of players are informed over $X$, then $X$ is in $\FF'$.
+
+A union of secure boxes in one coordinate is secure, because an Eve hand that occurs in the union occurs in one of the parts. So all members of $\FF$ and of $\FF'$ are secure, and $\FF\subseteq\FF'$. Informedness and security depend only on the deals of a box. By induction the same holds for membership in $\FF$ and in $\FF'$. Therefore hands that do not occur can be added to or removed from the sets $X_i$ freely, and a box without deals is a good leaf.
+
+\begin{proposition}\label{prop:rec}
+A type is solvable with public stops if and only if the box of all hands is in $\FF$. If a type is solvable by a protocol that may have silent stops, then the box of all hands is in $\FF'$.
+\end{proposition}
+
+\begin{proof}
+Fix a protocol and a run $\rho$. What a player may do depends only on his hand, his notes and the run. Let $X_i(\rho)$ be the set of the hands with which $P_i$, with some notes, can make his announcements in $\rho$. Then the deals that allow $\rho$ are the deals of the box $X(\rho)=X_0(\rho)\times\dots\times X_{m-1}(\rho)$. So the protocol is secure at $\rho$ if and only if $X(\rho)$ is secure, and a player is informed after $\rho$ if and only if his hand is informed over $X(\rho)$, whatever his notes are.
+
+Suppose that $P_i$ is to move after $\rho$, and let $X_i^0$ be the set of the hands that may stop. Up to hands that do not occur, $X_i(\rho)$ is the union of $X_i^0$ and the sets $X_i(\rho\alpha)$ for the possible announcements $\alpha$. The other coordinates do not change. When a hand in $X_i^0$ stops, every player must be informed, and the others see only $\rho$, so all hands in the deal are informed over $X(\rho)$. If the stops are public, then either no hand that occurs can stop after $\rho$, or $\rho$ is an end and $X(\rho)$ is a good leaf. So backward induction puts every $X(\rho)$ in $\FF$ if the stops are public, and in $\FF'$ in general. In particular this holds for the box of all hands.
+
+Conversely, let the box of all hands be in $\FF$. Then it is built from good leaves by finitely many unions. The players follow this construction from the end to the beginning: if the current box is a union in the coordinate $i$, then $P_i$ announces a part $X_i^s$ that contains his hand, and players who are not needed pass. All boxes on the way are secure, and the exchange ends publicly in a good leaf.
+\end{proof}
+
+By Proposition~\ref{prop:rec} private notes never help if the stops are public. All that is needed is that a hand may have a choice between several announcements. We call a box \emph{solvable} if it is in $\FF$. An announcement of a player is a choice of a part of his coordinate, so the following is all we have to check for a protocol: every hand that occurs has at least one announcement, every announcement leads to a solvable box, and the ends are good leaves.
+
+\section{States and rules for two players}\label{sec:states}
+
+\begin{definition}\label{def:state}
+A \emph{state} is a box that is described by the following public data.
+\begin{enumerate}
+\item[(a)] A set $R$ of cards, the \emph{rest deck}, and the numbers $n_0,\dots,n_{m-1}$ and $\eps$ of cards of $R$ that the players and Eve hold, $|R|=\eps+\sum n_i$. The $\eps+1$ lowest cards of $R$ are called \emph{live}.
+\item[(b)] For each player a set of \emph{allowed} rest hands, that is, of $n_i$-subsets of $R$. If nothing is said, all of them are allowed.
+\item[(c)] The cards outside $R$ are \emph{used up}. Some of them have a publicly known holder. The others form disjoint sets $U$. For each such set it is known which player, the \emph{asker}, holds all cards of $U$ but one, and it is known who holds the last card of $U$: another player, and then $U$ is \emph{answered}, or Eve, and then $U$ is \emph{missed}. It is not public which card of $U$ is the last one.
+\item[(d)] No used-up card is the best card in a deal of the box.
+\end{enumerate}
+The box consists of all hands that fit this description.
+\end{definition}
+
+By (d) the best card of a deal of a state is the lowest card of $R$ that Eve does not hold, so it is live. If disjoint allowed rest hands are given, then the last card of every set $U$ can be chosen in any way, and each choice gives a deal of the state. Eve sees this, except that she knows the last cards of the missed sets.
+
+For two players the asker and the other player know the last card of every answered set. The list $k$ of the last cards of all answered sets is the \emph{key} of the state. It takes $\kap$ values, where $\kap$ is the product of the sizes of the answered sets, and we identify these values with $0,\dots,\kap-1$. So \emph{every value of the key goes with every deal of the rest deck}. If there is no answered set, then $\kap=1$.
+
+For $m=2$ let $\st ab\eps\kap$ denote any state in which Alice, Bob and Eve hold $a$, $b$, $\eps$ cards of the rest deck, all rest hands are allowed, and the key has $\kap$ values. We say that $\st ab\eps\kap$ is solvable if all these states are solvable. The type $(a,b,e)$ is the state $\st abe1$ with $R$ the whole deck. In a given state we rename the live cards as $0,1,\dots,\eps$, in this order. A state $\st ab\eps\kap$ with $a,b\ge1$ is secure: whatever cards Eve holds, the best card can be given to Alice and to Bob. All rules below may be used with the roles of Alice and Bob exchanged.
+
+\begin{lemma}[End]\label{lem:end}
+If $a,b\ge1$, then $\st ab0\kap$ is solvable.
+\end{lemma}
+
+\begin{proof}
+Eve holds no card of the rest deck, so the best card is its lowest card, and each player sees whether he holds it. The state is a good leaf.
+\end{proof}
+
+\begin{lemma}[Question]\label{lem:ask}
+Let $\eps\ge1$, $\mu\ge2$, $b\ge2$ and $a\ge\eps+\mu$. If $\st{a-\mu+1}b{\eps-1}\kap$ and $\st{a-\mu+1}{b-1}\eps{\kap\mu}$ are solvable, then $\st ab\eps\kap$ is solvable.
+\end{lemma}
+
+\begin{proof}
+Alice names a set $U$ of $\mu$ cards of the rest deck, none of them live, and says ``I hold all cards of $U$ but one''. She can do this with every hand. She holds at most $\eps+1$ live cards, so at least $\mu-1$ cards that are not live, and there are $a+b-1\ge a+1$ cards that are not live, so she misses one of them. Bob says ``I hold it'' or ``I do not''. A hand of Bob with two cards of $U$ does not occur any more.
+
+If he does not hold the missing card, then Eve holds it. The set $U$ is used up and missed, and it contains no live card, so no card of $U$ can be best. The rest is a state $\st{a-\mu+1}b{\eps-1}\kap$.
+
+If he holds it, then $U$ is used up and answered. The missing card can be any of the $\mu$ cards of $U$, independently of the rest hands and of the old key. The rest is a state $\st{a-\mu+1}{b-1}\eps{\kap\mu}$.
+\end{proof}
+
+The next rule uses the key to hide which of the lowest cards a player holds.
+
+\begin{lemma}[Mask]\label{lem:mask}
+Let $S$ be a secure state of two players with $\eps\ge1$ and a key with $\kap\ge2$ values, and let $c=\min(\eps,\kap-1)$. Let $S'$ be the state that arises from $S$ if it becomes public that Eve holds the $c$ lowest cards $0,\dots,c-1$ of the rest deck, and the key becomes public. If $S'$ is solvable, then $S$ is solvable. In particular, for $a,b\ge1$ and $\kap\ge2$, $\eps\ge1$ the state $\st ab\eps\kap$ is solvable if $\kap\ge\eps+1$, or if $\st ab{\eps-c}1$ is solvable.
+\end{lemma}
+
+\begin{proof}
+Let the \emph{class} of a hand be $j$ if $j\le c-1$ is its lowest card in the rest deck, and $c$ if it contains none of $0,\dots,c-1$. One of the players, say Alice, announces $s=j+k$ modulo $\kap$, where $j$ is the class of her hand and $k$ is the key. Bob knows $k$, and $c+1\le\kap$, so he finds $j$. If one of the two hands has a class less than $c$, then the smaller class is the best card $v$, and Bob announces it. Otherwise he says ``Eve holds $0,\dots,c-1$''.
+
+After the announcement of $v$ both players know the best card, and each of them sees whether he holds it. This is an end. To see that it is secure, let $E$ be a hand of Eve that occurs with $s$ and $v$, and choose one of the players. Since $S$ is secure, there is a deal of $S$ with Eve's hand $E$ in which this player owns the best card, which is $v$. The key can be chosen freely, and we choose $k=s-j$, where $j$ is the class of Alice's hand in this deal. Then the same announcements are possible.
+
+If Bob says that Eve holds $0,\dots,c-1$, then Alice's hand has the class $c$, so $k=s-c$ is public. The cards $0,\dots,c-1$ are used up, and we are in the state $S'$.
+
+For $S=\st ab\eps\kap$ we have $S'=\st ab{\eps-c}1$. If $\kap\ge\eps+1$, then $c=\eps$, and Lemma~\ref{lem:end} applies.
+\end{proof}
+
+Lemma~\ref{lem:ask} with $\mu=2$ followed by Lemma~\ref{lem:mask} with $\kap=2$ is the question about a pair together with the statement of Bob in Example~\ref{ex:321}. We state the result separately. Figure~\ref{fig:tree} shows the general form.
+
+\begin{corollary}[Pair question]\label{cor:pair}
+Let $\eps\ge1$, $a\ge\eps+2$ and $b\ge2$. If $\st{a-1}b{\eps-1}1$ and $\st{a-1}{b-1}{\eps-1}1$ are solvable, then $\st ab\eps1$ is solvable.
+\end{corollary}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[every node/.style={font=\small},box/.style={draw,rounded corners=2pt,inner sep=4pt},>=stealth,xscale=1.05]
+\node[box] (s) at (0,0) {$\st ab\eps\kap$};
+\node[box] (n) at (-4.2,-2) {$\st{a-\mu+1}b{\eps-1}\kap$};
+\node[box] (y) at (2.6,-2) {$\st{a-\mu+1}{b-1}\eps{\kap\mu}$};
+\node[box,very thick] (e) at (-0.6,-4) {best card named: end};
+\node[box] (r) at (5.4,-4) {$\st{a-\mu+1}{b-1}{\eps-c}1$};
+\draw[->] (s)--(n) node[midway,above left] {Bob: ``I do not''};
+\draw[->] (s)--(y) node[midway,above right] {Bob: ``I hold it''};
+\draw[->] (y)--(e) node[midway,left=4pt] {one of $0,\dots,c-1$ is with the players};
+\draw[->] (y)--(r) node[midway,right=4pt] {Eve holds $0,\dots,c-1$};
+\node at (0,0.75) {Alice: ``I hold all cards of $U$ but one'', $|U|=\mu$};
+\node[right] at (4.85,-2) {masked class $j+k$};
+\end{tikzpicture}
+\caption{A question followed by a mask, where $c=\min(\eps,\kap\mu-1)$. The mask can also be postponed, so that further questions enlarge the key first.}\label{fig:tree}
+\end{figure}
+
+\section{Two hands of more than \texorpdfstring{$e$}{e} cards}\label{sec:large}
+
+\subsection{A hand of at least \texorpdfstring{$e+2$}{e+2} cards}
+
+\begin{proposition}\label{prop:free}
+If $a\ge\eps+2$ and $b\ge\eps+1$, then $\st ab\eps1$ is solvable.
+\end{proposition}
+
+\begin{proof}
+We use induction on $\eps$. For $\eps=0$ this is Lemma~\ref{lem:end}. Let $\eps\ge1$. Then $b\ge2$, and Corollary~\ref{cor:pair} reduces the state to $\st{a-1}b{\eps-1}1$ and $\st{a-1}{b-1}{\eps-1}1$. Both satisfy the assumption for $\eps-1$.
+\end{proof}
+
+This proves Theorem~\ref{thm:A} if one hand has at least $e+2$ cards. We call the player with this hand Alice. For the number of announcements, let Alice ask every question, and let Bob announce the masked class together with the answer ``I hold it'' whenever a mask follows. Alice then says the result of the mask, together with the next question if there is one. So \emph{a play with $q$ questions needs at most $2q+1$ announcements}. Here every question lowers $\eps$ by $1$ or leads to the end, so $q\le e$.
+
+\subsection{Two hands of \texorpdfstring{$e+1$}{e+1} cards}
+
+If $a=b=e+1$, then Alice may hold exactly the $e+1$ live cards and cannot ask a question. We restrict Bob's hand so that in this case nothing has to be asked.
+
+For $a,b\ge1$ and $\eps\ge0$ let $\near ab\eps$ denote any state of two players with the numbers $a,b,\eps$ and no key in which all rest hands of Alice are allowed and the rest hand of Bob must meet the set
+\[
+N=\{0,1,\dots,\eps\}\cup\{d\},
+\]
+where $d$ is one card of the rest deck that is not live. So $|N|=\eps+2$.
+
+\begin{lemma}\label{lem:near}
+The state $\near ab\eps$ is solvable if $a\ge\eps+1$ and either $b\ge\eps+2$ or $a=b=\eps+1$.
+\end{lemma}
+
+\begin{proof}
+We use induction on $\eps$. If $\eps=0$, then $N=\{0,d\}$ and Eve holds no card of the rest deck. Each player sees whether he holds $0$. Both owners occur: Bob holds $0$, or Alice holds $0$ and Bob holds $d$. The state is a good leaf. The state $\near221$ is treated in Section~\ref{sub:base}. In all other cases we have $\eps\ge1$ and $b\ge3$. Let $O$ be the rest deck without $N$. Then $|O|=a+b-2\ge a+1$. Alice makes one of the following two announcements.
+
+\emph{(1) ``My hand is contained in $N$.''} If $a\ge\eps+2$, then no such hand is disjoint from an allowed hand of Bob, and this announcement does not occur. Let $a=\eps+1$. Then Alice holds $N\setminus\{p\}$ for some $p\in N$, Bob holds $p$ and $b-1$ cards of $O$, and Eve holds the other $\eps$ cards of $O$. So the best card is $0$. Both players know $p$, and Bob owns $0$ if and only if $p=0$. For Eve every $p\in N$ is possible, with the same cards of $O$ in Bob's hand. This is a good leaf.
+
+\emph{(2) The pair question for two cards $u,v\in O$.} A hand that is not contained in $N$ has a card of $O$, and it misses another one because $|O|\ge a+1$. So every hand can make one of the announcements (1) and (2).
+
+Suppose that Bob holds neither $u$ nor $v$. Then Eve has lost a card, and the highest live card $x=\eps$ is not live any more. Bob's hand meets $N$, so it meets $N\setminus\{x\}$ or $N\setminus\{d\}$, and he names one of these two sets that it meets. Each of them consists of the $\eps$ new live cards and one further card. The result is a state $\near{a-1}b{\eps-1}$, and $a-1\ge(\eps-1)+1$, $b\ge\eps+1=(\eps-1)+2$.
+
+Suppose that Bob holds one of $u,v$. Then his other cards meet $N$, and the state has a key with two values. It is secure: the best card $z$ is live, so $z\in N$, and since $|N|=\eps+2$, Eve misses another card $z'$ of $N$. As $a-1,b-1\ge1$, we can give $z$ to Bob, or $z$ to Alice and $z'$ to Bob, and distribute the remaining cards in any way. So Lemma~\ref{lem:mask} applies with $c=1$. If Eve holds $0$, then Bob's hand meets $N\setminus\{0\}$, which consists of the $\eps$ new live cards and $d$. So the state $S'$ of Lemma~\ref{lem:mask} is $\near{a-1}{b-1}{\eps-1}$. Here $a-1\ge\eps$, and we have $b-1\ge(\eps-1)+2$ or $a-1=b-1=\eps$.
+
+In both cases the new state is solvable by the induction hypothesis.
+\end{proof}
+
+\subsection{The state \texorpdfstring{$\near221$}{<2,2,1>N}}\label{sub:base}
+
+The rest deck has five cards, which we call $0,1,2,3,4$. The live cards are $0$ and $1$, and we may take $d=2$. So $N=\{0,1,2\}$. We write $04$ for the hand $\{0,4\}$. Alice has any two cards, Bob has any two cards except $34$, and Eve has one card. Let
+\[
+\mathcal B_1=\{01,04,12,13,23\},\qquad \mathcal B_2=\{02,03,04,13,14,23,24\}.
+\]
+These two sets together contain all hands of Bob. The exchange of $2$ and $3$ maps $\mathcal B_1$ to itself, and the exchange of $3$ and $4$ maps $\mathcal B_2$ to itself. Bob announces one of the two sets that contains his hand.
+
+\emph{After $\mathcal B_1$} Alice announces one of the following sets.
+\begin{itemize}
+\item $\{01,02,03,04,12,13,23\}$. This is an end.
+\item $\{03,04,13,14,23,24\}$. Then Bob says $\{01,12\}$, which is an end, or $\{04,13,23\}$. In the second case Alice says $\{03,04,13,23\}$ or $\{03,14,24\}$, and both are ends.
+\item The image of the previous set under the exchange of $2$ and $3$. The play continues with the images of the sets above.
+\end{itemize}
+
+\emph{After $\mathcal B_2$} Alice announces one of the following sets.
+\begin{itemize}
+\item $\{01,02,04,12,13,23,34\}$. Bob has two answers. The set $\{02,03,23\}$ is an end. After the set $\{03,04,13,14,23,24\}$ Alice says $\{01,02,12,34\}$, which is an end, or $\{04,13,23,34\}$. In the last case Bob says $\{03,04,13,23\}$ or $\{03,14,24\}$, and both are ends.
+\item The image of the previous set under the exchange of $3$ and $4$. The play continues with the images.
+\end{itemize}
+
+At each step the sets offered to a player contain together all hands that he can still have. Table~\ref{tab:base} lists the deals at the ends. In every row each hand of a player occurs always with the same best card and the same owner, and for each card of Eve there is a deal in which Alice owns the best card and one in which Bob does. So every end is a good leaf, and $\near221$ is solvable. At most five announcements are made.
+
+\begin{table}[t]
+\centering\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{lll}
+\hline
+Alice's set & Bob's set & deals, by Eve's card\\
+\hline
+$01\ 02\ 03\ 04\ 12\ 13\ 23$ & $01\ 04\ 12\ 13\ 23$ & \ev1 $04|23$, $23|04$; \ev2 $04|13$, $13|04$; \ev3 $04|12$, $12|04$; \\
+ & & \ev4 $01|23$, $02|13$, $03|12$, $23|01$ \\
+$03\ 04\ 13\ 14\ 23\ 24$ & $01\ 12$ & \ev3 $04|12$, $24|01$; \ev4 $03|12$, $23|01$ \\
+$03\ 04\ 13\ 23$ & $04\ 13\ 23$ & \ev1 $04|23$, $23|04$; \ev2 $04|13$, $13|04$ \\
+$03\ 14\ 24$ & $04\ 13\ 23$ & \ev0 $14|23$, $24|13$ \\
+\hline
+$01\ 02\ 04\ 12\ 13\ 23\ 34$ & $02\ 03\ 23$ & \ev1 $04|23$, $34|02$; \ev4 $01|23$, $12|03$, $13|02$ \\
+$01\ 02\ 12\ 34$ & $03\ 04\ 13\ 14\ 23\ 24$ & \ev3 $01|24$, $02|14$, $12|04$; \ev4 $01|23$, $02|13$, $12|03$ \\
+$04\ 13\ 23\ 34$ & $03\ 04\ 13\ 23$ & \ev1 $04|23$, $23|04$; \ev2 $04|13$, $13|04$ \\
+$04\ 13\ 23\ 34$ & $03\ 14\ 24$ & \ev0 $13|24$, $23|14$ \\
+\hline
+\end{tabular}
+\caption{The ends in the state $\near221$ after $\mathcal B_1$ (first four) and after $\mathcal B_2$ (last four), without the images under the two exchanges. A deal is written as Alice's hand $|$ Bob's hand. The best card is $1$ if Eve holds $0$, and $0$ otherwise.}\label{tab:base}
+\end{table}
+
+\subsection{Proof of Theorem~\ref{thm:A}}
+
+If one of $a,b$ is at least $e+2$, then Proposition~\ref{prop:free} applies, if necessary with the roles exchanged. Let $a=b=e+1$. Every hand of Bob contains a live card, or it contains a card $d$ that is not live. So Bob can name a set $N=\{0,\dots,e\}\cup\{d\}$ that his hand meets. The result is $\near{e+1}{e+1}e$, which is solvable by Lemma~\ref{lem:near}.
+
+It remains to count the announcements for $a=b=e+1$, when Bob begins. He names $N$, and then we count as after Proposition~\ref{prop:free}, where Bob names a new set $N$ together with the answer ``I hold neither''. If the state $\near221$ is reached, then it is reached after $e-1$ questions, and the number of announcements is at most $1+(2(e-1)+1)+5=2e+5$. Otherwise there are at most $e$ questions, and the number is at most $1+(2e+1)=2e+2$. \qed
+
+\section{A short hand}\label{sec:short}
+
+\subsection{Proof of Theorem~\ref{thm:B}}
+
+\emph{Part (i).} We show by induction on $\eps$ that $\st ab\eps1$ is solvable if $b\ge2$ and $a\ge\eps(\eps+1)/2+2$. For $\eps=0$ this is Lemma~\ref{lem:end}. Let $\eps\ge1$. We use Lemma~\ref{lem:ask} with $\mu=\eps+1$. It requires $a\ge2\eps+1$, which holds because $(\eps-1)(\eps-2)\ge0$. The answer ``I do not'' leads to $\st{a-\eps}b{\eps-1}1$, and $a-\eps\ge(\eps-1)\eps/2+2$. The answer ``I hold it'' leads to $\st{a-\eps}{b-1}\eps{\eps+1}$, which is solvable by Lemma~\ref{lem:mask}.
+
+An answer ``I do not'' lowers $\eps$ by $1$, and an answer ``I hold it'' is followed by a mask that ends the play. So there are at most $e$ questions, and at most $2e+1$ announcements by the count after Proposition~\ref{prop:free}.
+
+\emph{Part (ii).} For $0\le i\le t$ and $0\le\eps\le e$ put $s=\eps+t-i$. We claim that $\st ab\eps{\mu^i}$ is solvable if
+\[
+s\ge1,\qquad b\ge t-i+1,\qquad a\ge(\mu-1)(s-1)+2 .
+\]
+For $i=0$ and $\eps=e$ this is the first statement of (ii). We use induction on $s$. If $\eps=0$, we use Lemma~\ref{lem:end}. If $i=t$, then $\eps\ge1$ and $\mu^t\ge\eps+1$, and we use Lemma~\ref{lem:mask}. Let $i<t$ and $\eps\ge1$. Then $s\ge\eps+1\ge2$, $b\ge2$, and
+\[
+a\ge(\mu-1)\eps+2=\eps+\mu+(\mu-2)(\eps-1)\ge\eps+\mu .
+\]
+So Lemma~\ref{lem:ask} applies. It leads to $\st{a-\mu+1}b{\eps-1}{\mu^i}$ and $\st{a-\mu+1}{b-1}\eps{\mu^{i+1}}$. In both states $s$ is smaller by $1$, and the three conditions hold again.
+
+Before the last question there are at most $e-1$ answers ``I do not'' and at most $t-1$ answers ``I hold it''. So there are at most $e+t-1$ questions, and at most $2(e+t-1)+1=2(e+t)-1$ announcements.
+
+For $\mu=2$ and $t=\ell=\lceil\log_2(e+1)\rceil$ the conditions are $b\ge\ell+1$ and $a\ge e+\ell+1$. \qed
+
+\medskip
+In all types given by Theorems~\ref{thm:A} and~\ref{thm:B} the longer hand has at least $e+1$ cards.
+
+\subsection{Sets of different sizes}
+
+In Theorem~\ref{thm:B} all sets $U$ of one play have the same size, or the size depends on $\eps$ in a fixed way. Lemmas~\ref{lem:end}, \ref{lem:ask} and~\ref{lem:mask} allow any mixture, either player may ask, and the key can be spent before it has $\eps+1$ values. All conditions in these lemmas are lower bounds on $a$ and $b$. So for given $e$ and $b$ the rules, together with Theorem~\ref{thm:A} as an additional starting point, reach all $a$ from some least value on. This value is found by evaluating the recursion over the finitely many states with at most $a$, $b$, $e$ cards, where key sizes above $\eps+1$ can be treated as $\eps+1$. Table~\ref{tab:least} gives the result for $e\le8$. For $b=2$ the least value is $e(e+1)/2+2$ in this range. We do not claim that the types below these values are unsolvable. For $e=5$ and $b=4$ the table gives $(8,4,5)$, with one card less than the example $(9,4,5)$ of Theorem~\ref{thm:B}.
+
+\begin{table}[t]
+\centering\small
+\begin{tabular}{c|cccccccc}
+$e\backslash b$ & 2 & 3 & 4 & 5 & 6 & 7 & 8 & 9\\
+\hline
+2 & 5 & 3\\
+3 & 8 & 6 & 4\\
+4 & 12 & 8 & 7 & 5\\
+5 & 17 & 10 & 8 & 8 & 6\\
+6 & 23 & 12 & 10 & 9 & 9 & 7\\
+7 & 30 & 14 & 11 & 10 & 10 & 10 & 8\\
+8 & 38 & 16 & 13 & 12 & 11 & 11 & 11 & 9
+\end{tabular}
+\caption{The least $a$ for which the rules of Section~\ref{sec:states} and Theorem~\ref{thm:A} show that $(a,b,e)$ is solvable, for $2\le b\le e+1$. All larger $a$ are solvable as well.}\label{tab:least}
+\end{table}
+
+\section{Unsolvable types}\label{sec:imp}
+
+\subsection{A hand of one card}
+
+We prove Theorem~\ref{thm:C}\,(i). By symmetry let Bob hold one card. We write a box as $(X,Y)$, where $X$ is a set of hands of Alice and $Y$ is a set of cards, the possible cards of Bob. For a hand $A$ of Alice let $C(A)$ be the set of the $e+1$ cards that are not in $A$. If Alice holds $A$, then Bob holds one card of $C(A)$ and Eve the others.
+
+\begin{lemma}\label{lem:P}
+Every box $(X,Y)$ in $\FF'$ has the following property.
+\begin{center}
+\emph{(P)}\quad If $A\in X$ and $0\in C(A)\cap Y$, then $C(A)\cap Y=\{0\}$.
+\end{center}
+\end{lemma}
+
+\begin{proof}
+First let $A\in X$ be a hand that is informed over $Y$. If $0$ and a card $v\ne0$ were both in $C(A)\cap Y$, then the best card would be $0$ in the deal in which Bob holds $0$, and it would not be $0$ in the deal in which he holds $v$, because then Eve holds $0$. So $A$ satisfies (P). In particular all good leaves have property (P).
+
+Now let $(X,Y)$ arise by a step of Alice, $X=X^0\cup X^1\cup\dots\cup X^k$, where the hands in $X^0$ that occur are informed over $Y$, and the boxes $(X^s,Y)$ with $s\ge1$ are in $\FF'$ and have property (P). Property (P) is a condition on each hand $A$ separately, so $(X,Y)$ has it.
+
+Finally let $(X,Y)$ arise by a step of Bob, $Y=Y^0\cup Y^1\cup\dots\cup Y^k$. Suppose that $A\in X$ and that $0$ and $v\ne0$ are in $C(A)\cap Y$. If one of these two cards is in $Y^0$, then $A$ belongs to a deal in which Bob's hand stops, so $A$ is informed over $Y$. This is impossible by the first paragraph. So there are $i,j\ge1$ with $0\in Y^i$ and $v\in Y^j$.
+
+In $(X,Y^i)$ consider the deal in which Alice holds $A$, Bob holds $0$, and Eve holds $E=C(A)\setminus\{0\}$. Bob owns the best card. The box is secure, so it has a deal with the same hand $E$ of Eve in which Alice owns the best card $0$. Let $A'\in X$ be her hand in this deal. As $v\in E\subset C(A')$, the box $(X,Y^j)$ has the deal in which Alice holds $A'$ and Bob holds $v$. Alice owns the best card $0$ in it. Since $(X,Y^j)$ is secure, it has a deal with the same hand of Eve in which Bob owns $0$. So $0$ and $v$ are both in $C(A)\cap Y^j$, which contradicts property (P) for $(X,Y^j)$.
+\end{proof}
+
+The box of all hands does not have property (P): since $e\ge1$, there is a hand $A$ such that $C(A)$ contains $0$ and another card, and $Y$ is the whole deck. By Proposition~\ref{prop:rec} the type $(a,1,e)$ is unsolvable. This proves Theorem~\ref{thm:C}\,(i).
+
+\subsection{Fewer cards for Eve}
+
+\begin{lemma}\label{lem:pred}
+Let $e\ge2$. If the box of all hands of the type $(a,b,e)$ is in $\FF$, then so is the box of all hands of $(a,b,e-1)$. The same holds for $\FF'$.
+\end{lemma}
+
+\begin{proof}
+Let $z=a+b+e-1$ be the last card of the deck. It is bad. For a box $(X,Y)$ let $(X_z,Y_z)$ be the box of the hands that do not contain $z$. Its deals are the deals of $(X,Y)$ in which Eve holds $z$. We remove $z$ from the deck and from Eve's hand. This does not change the best card or its owner, and $(X_z,Y_z)$ becomes a box for the type $(a,b,e-1)$. With every deal it contains all deals of $(X,Y)$ with the same hand of Eve, so it is secure if $(X,Y)$ is. A hand that is informed over $Y$ is informed over $Y_z$. Unions in one coordinate go to unions, also with the stopping sets of $\FF'$. So by induction boxes in $\FF$ go to boxes in $\FF$, and the same holds for $\FF'$. The box of all hands goes to the box of all hands.
+\end{proof}
+
+\begin{proposition}\label{prop:222}
+For the types $(2,2,2)$ and $(3,2,2)$ the box of all hands is not in $\FF'$.
+\end{proposition}
+
+These are computations, described in Section~\ref{sec:comp}. If $(2,2,e)$ or $(3,2,e)$ were solvable for some $e\ge2$, then the box of all its hands would be in $\FF'$, and $e-2$ applications of Lemma~\ref{lem:pred} would give the same for $(2,2,2)$ or $(3,2,2)$. For $(2,3,e)$ we exchange Alice and Bob. This proves Theorem~\ref{thm:C}\,(ii).
+
+Theorem~\ref{thm:C}\,(iii) follows from what has been proved. If $b=1$, then no type $(a,b,e)$ is solvable by (i), and if $b\ge2$, then all types with $a\ge e(e+1)/2+2$ are solvable by Theorem~\ref{thm:B}. For $e=1$ all types with $a,b\ge2$ are solvable by Theorem~\ref{thm:A}, and the others are unsolvable by (i). \qed
+
+\subsection{The least number of announcements in two small types}
+
+\begin{proposition}\label{prop:count}
+The type $(3,2,1)$ can be solved with three announcements, where Alice begins, but not with two, whoever begins, neither with public nor with silent stops. The least number of announcements for $(2,2,1)$ is four.
+\end{proposition}
+
+The three announcements for $(3,2,1)$ are those of Example~\ref{ex:321}. The other statements are computations, see Section~\ref{sec:comp}. For $(3,2,1)$ there is also no all-card solution with two announcements in which Alice speaks first \cite[p.~40]{AAADH}.
+
+\section{More than two players}\label{sec:many}
+
+\subsection{Necessary conditions}
+
+\begin{proposition}\label{prop:merge}
+Let $(h_0,\dots,h_{m-1};e)$ be solvable, and let the players be divided into $r\ge2$ nonempty groups. Then the type of $r$ players, one for each group, in which each player holds as many cards as the members of his group together, is solvable. In particular, for $e\ge1$ every hand of a solvable type has at least two cards.
+\end{proposition}
+
+\begin{proof}
+Each of the $r$ players divides his hand at random among the members of his group, notes this, and makes the announcements of all members. The players pass when it is not the turn of one of their members. In the end each player knows what each member of his group knows, so he is informed. Eve considers every member of every group a possible owner, so she considers every group a possible owner. For the last statement we put $P_i$ in one group and all others in the second one. This gives a solvable type of two players in which one hand has $h_i$ cards, and Theorem~\ref{thm:C}\,(i) shows that $h_i\ge2$.
+\end{proof}
+
+The proof applies to public and to silent stops. For $e=0$ and two players every type is solvable, since both players know the whole deal. For more players this is not so.
+
+\begin{proposition}\label{prop:two1}
+Let $m\ge3$. If two players hold one card each, then the type is unsolvable, for every $e\ge0$.
+\end{proposition}
+
+\begin{proof}
+Let $P$ and $Q$ hold one card each, and let $Z$ be a third player. We call a box \emph{crossed} if it has two deals $D,D'$ that differ only in the hands of $P$ and $Q$, where $P$ holds $0$ and $Q$ holds $z$ in $D$, while $P$ holds $z$ and $Q$ holds $0$ in $D'$, for some card $z\ne0$. Eve has the same hand $E$ in both deals, and $0$ is the best card, with different owners. The box of all hands is crossed. We show by induction that no box in $\FF'$ is crossed.
+
+The player $Z$ has the same hand in $D$ and in $D'$, so he is not informed. Hence a good leaf is not crossed, and in a crossed box no hand of the mover in $D$ or in $D'$ can be a hand that stops. Suppose that a crossed box arises by a step of a player other than $P$ and $Q$. His hand is the same in $D$ and in $D'$, so the part that contains it is crossed. Suppose that it arises by a step of $P$. The case of $Q$ is the same. A part that contains the hand $\{z\}$ has the deal $D'$. It is secure, so it has a deal with Eve's hand $E$ in which $P$ owns the best card $0$. So it contains the hand $\{0\}$, it has the deal $D$ as well, and it is crossed. In all cases a part in $\FF'$ is crossed, which contradicts the induction hypothesis.
+\end{proof}
+
+For three players and an eavesdropper without cards this is the only obstruction.
+
+\begin{proposition}\label{prop:e0}
+Let $a\ge b\ge c\ge1$. The type $(a,b,c;0)$ is solvable if and only if $b\ge2$.
+\end{proposition}
+
+\begin{proof}
+For $b=1$ also $c=1$, and Proposition~\ref{prop:two1} applies. Let $b\ge2$. First every player publicly discards cards other than $0$ until the hands have two, two and one cards. This is possible, because each player keeps at least one card and may keep $0$. All deals of the remaining five cards are possible, and we call these cards $0,1,2,3,4$. Let $P_2$ be the player with one card. He names a set of three cards that contains $0$ and his card. The sets $\{0,1,2\}$ and $\{0,3,4\}$ suffice, and by renaming the cards we may assume that he names $\{0,1,2\}$. Then $P_1$ announces one of the four sets in the first column of Table~\ref{tab:three}, and $P_0$ announces one of the three sets that belong to it. The four sets contain all ten hands of $P_1$, and each group of three sets contains all hands that $P_0$ can still have. Every row of the table is a good leaf: every hand of a player occurs always with the same owner of $0$, and each player owns $0$ in one of the deals.
+\end{proof}
+
+\begin{table}[t]
+\centering\small
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{lll}
+\hline
+$P_1$ & $P_0$ & deals $P_0|P_1|P_2$\\
+\hline
+$03\ 12\ 24\ 34$ & $01\ 04\ 13\ 23\ 24\ 34$ & $01|34|2$, $13|24|0$, $24|03|1$, $34|12|0$ \\
+$03\ 12\ 24\ 34$ & $03\ 04\ 12\ 14\ 23\ 34$ & $03|24|1$, $12|34|0$, $14|03|2$, $34|12|0$ \\
+$03\ 12\ 24\ 34$ & $02\ 04\ 13\ 14\ 23\ 34$ & $02|34|1$, $13|24|0$, $14|03|2$, $34|12|0$ \\
+\hline
+$02\ 04\ 23\ 34$ & $01\ 03\ 14\ 23\ 24\ 34$ & $01|34|2$, $14|23|0$, $23|04|1$, $34|02|1$ \\
+$02\ 04\ 23\ 34$ & $03\ 04\ 12\ 13\ 24$ & $04|23|1$, $12|34|0$, $13|04|2$ \\
+$02\ 04\ 23\ 34$ & $02\ 03\ 13\ 14\ 24$ & $02|34|1$, $13|04|2$, $14|23|0$ \\
+\hline
+$01\ 03\ 14\ 34$ & $02\ 04\ 13\ 14\ 23\ 34$ & $02|34|1$, $14|03|2$, $23|14|0$, $34|01|2$ \\
+$01\ 03\ 14\ 34$ & $03\ 04\ 12\ 13\ 24$ & $03|14|2$, $12|34|0$, $24|03|1$ \\
+$01\ 03\ 14\ 34$ & $01\ 04\ 13\ 23\ 24$ & $01|34|2$, $23|14|0$, $24|03|1$ \\
+\hline
+$04\ 12\ 13\ 34$ & $01\ 03\ 14\ 23\ 24\ 34$ & $01|34|2$, $23|04|1$, $24|13|0$, $34|12|0$ \\
+$04\ 12\ 13\ 34$ & $02\ 03\ 13\ 14\ 24\ 34$ & $02|34|1$, $13|04|2$, $24|13|0$, $34|12|0$ \\
+$04\ 12\ 13\ 34$ & $03\ 04\ 12\ 14\ 23\ 34$ & $04|13|2$, $12|34|0$, $23|04|1$, $34|12|0$ \\
+\hline
+\end{tabular}
+\caption{The type $(2,2,1;0)$ after $P_2$ has named $\{0,1,2\}$. The best card is $0$ in all deals.}\label{tab:three}
+\end{table}
+
+\subsection{Retired players}
+
+We use states of $m$ players as in Definition~\ref{def:state}. The rest hands are now restricted for some players, the \emph{retired} ones. The others are called \emph{active}.
+
+\begin{definition}\label{def:retired}
+A \emph{state with retired players} is a state together with an ordered list $Q_1,\dots,Q_r$ of players, $0\le r\le m-1$, and public sets
+\[
+L\subset T_1\subset T_2\subset\dots\subset T_r\subset R,\qquad |T_j|=\eps+1+n_{Q_1}+\dots+n_{Q_j},
+\]
+where $L$ is the set of the $\eps+1$ live cards and $n_Q$ is the number of cards of $R$ that the player $Q$ holds. The allowed rest hands of $Q_j$ are the subsets of $T_j$ with $n_{Q_j}$ elements. All rest hands of the active players are allowed. We put $T=T_r$, and $T=L$ if $r=0$. We always require that $n_i\ge1$ for all players.
+\end{definition}
+
+The retired players hold $|T|-(\eps+1)$ cards of $T$. So \emph{the active players and Eve together hold exactly $\eps+1$ cards of $T$}, and
+\begin{equation}\label{eq:out}
+|R\setminus T|=\Bigl(\sum_{P\text{ active}}n_P\Bigr)-1 .
+\end{equation}
+
+\begin{lemma}\label{lem:hall}
+Let $E$ be a set of $\eps$ cards of $R$, let $z\in L\setminus E$, and let $P_j$ be a player. Then a state with retired players has a deal in which $E$ is the rest hand of Eve and $P_j$ holds $z$. In particular the state is secure.
+\end{lemma}
+
+\begin{proof}
+We give $z$ to $P_j$ and then complete the rest hands of $Q_1,\dots,Q_r$, in this order, with cards of $T_1\setminus E,\dots,T_r\setminus E$. When $Q_i$ is served, at most $n_{Q_1}+\dots+n_{Q_i}+1$ cards of $T_i$ have been used or are needed by $Q_1,\dots,Q_i$, where the $1$ stands for $z$ if $P_j$ is not among them. The set $T_i\setminus E$ has at least $|T_i|-\eps=n_{Q_1}+\dots+n_{Q_i}+1$ elements. So there are enough cards. The active players take the remaining cards.
+\end{proof}
+
+We describe two moves. Each of them leads to a state with retired players again.
+
+\emph{Retiring.} Let $P$ be an active player and let there be another active player. By \eqref{eq:out} the set $R\setminus T$ has at least $n_P$ elements. So $P$ can announce a set $T_{r+1}$ with $T\subset T_{r+1}\subset R$ and $|T_{r+1}|=|T|+n_P$ that contains his rest hand. After this he is the retired player $Q_{r+1}$.
+
+\emph{Question.} Let $\mu\ge2$, let $P$ be an active player with $n_P\ge\eps+\mu$, and let there be at least one other active player, each of them with at least two cards of $R$. The player $P$ names a set $U\subset R\setminus T$ of $\mu$ cards and says ``I hold all cards of $U$ but one''. He can do this with every rest hand: he holds at most $\eps+1$ cards of $T$, so at least $\mu-1$ cards of $R\setminus T$, and by \eqref{eq:out} this set has at least $n_P+1$ cards, so he misses one of them. The other active players say in turn whether they hold the missing card. The retired players cannot hold it, because their rest hands lie in $T$.
+
+If a player $P'$ holds the missing card, then $U$ is used up and answered by $P'$. The number $n_P$ decreases by $\mu-1$ and $n_{P'}$ by $1$, and $T_1,\dots,T_r$ stay as they are. The players $P$ and $P'$ share a key with $\mu$ values, the missing card.
+
+If nobody holds it, then Eve does, and $U$ is missed. Now $\eps\ge1$, the number $n_P$ decreases by $\mu-1$ and $\eps$ by $1$, and the highest live card $x$ is not live any more. Each of the sets $T_j$ must lose one card. Put $T_0=L$ and $T_0'=L\setminus\{x\}$. For $j=1,\dots,r$ in this order, $Q_j$ names a card of $T_j\setminus T_{j-1}'$ that he does not hold, and $T_j'$ is the set $T_j$ without this card. He can do this, since $T'_{j-1}\subset T_{j-1}\subset T_j$ and $T_j\setminus T_{j-1}'$ has $n_{Q_j}+1$ elements. Moreover $T_{j-1}'\subset T_j'$. The rest hands of $Q_j$ that can make this announcement are exactly the $n_{Q_j}$-subsets of $T_j'$. The new sets have the required sizes.
+
+\subsection{Public keys and the end}
+
+Shared keys of pairs of players can be turned into a key that all players know. Suppose that the pairs of players with a shared key contain the edges of a tree on all players, and that each of these keys has $q$ values, which we identify with the residues modulo $q$. Every player announces the differences of the keys on the edges of the tree that meet in him. Since the tree is connected, all differences of two keys of the tree become public, and every player knows one of the keys. So all players know all of them. Let $k$ be the first one. In the resulting box every value of $k$ goes with every deal of the rest deck, since all keys of the tree can be shifted by the same residue. We call $k$ a \emph{public key} with $q$ values. The announced differences now belong to the public data, and we still speak of a state. If the pairs contain $K$ edge-disjoint spanning trees of keys with two values, then the players obtain $K$ independent public keys with two values, that is, a public key with $2^K$ values.
+
+\begin{lemma}\label{lem:pubend}
+A state with retired players that has a public key with $q\ge m(\eps+1)$ values is solvable.
+\end{lemma}
+
+\begin{proof}
+Let $z_0<z_1<\dots<z_\eps$ be the live cards. The protocol has rounds $i=0,1,\dots$. In round $i$ the players $P_0,\dots,P_{m-1}$, in this order, name one value of the key each. All values named in the protocol must be different, and a player who names $s$ must choose it such that the following statement is true: ``I hold $z_i$ if and only if $k=s$.'' After the round $P_0$ says whether $k$ was named in this round. If it was, the exchange ends. Otherwise Eve holds $z_i$, and the next round follows.
+
+We show that a player can always name a value. If he holds $z_i$, then he names $k$. This value has not been used, because each earlier statement was made by a player who did not hold the card in question. If he does not hold $z_i$, he needs an unused value other than $k$. Suppose that there is none. Before his turn at most $m(\eps+1)-1\le q-1$ values have been used, so $k$ is unused and he is the last player in round $\eps$. Then $z_0,\dots,z_{\eps-1}$ are all cards of the rest deck that Eve holds, and the other players do not hold $z_\eps$. So he holds it himself, a contradiction.
+
+Eve does not hold all live cards, so the exchange ends at the latest after round $\eps$. At the end all players know the best card $z_i$, and they know its owner, since they know $k$ and who named it. For the security let $E$ be a rest hand of Eve that occurs with the given announcements, and let $P_j$ be a player. By Lemma~\ref{lem:hall} there is a deal with this hand of Eve in which $P_j$ holds $z_i$. We combine it with the value $k$ that $P_j$ named in round $i$. Then all announcements are possible: in the earlier rounds nobody holds the card in question and $k$ was not named, and in round $i$ only $P_j$ holds $z_i$ and only he named $k$. So $P_j$ is a possible owner.
+\end{proof}
+
+\subsection{One long hand}
+
+\begin{theorem}\label{thm:long}
+Let $m\ge2$, $e\ge0$, $\mu\ge2$ and $t\ge1$ with $\mu^t\ge m(e+1)$. The type $(h_0,\dots,h_{m-1};e)$ is solvable if
+\[
+h_0\ge(\mu-1)\bigl(e+t(m-1)\bigr)+1\qquad\text{and}\qquad h_j\ge t+1\quad\text{for }1\le j\le m-1 .
+\]
+\end{theorem}
+
+\begin{proof}
+The player $P_0$ asks questions with sets of $\mu$ cards. As soon as another player has answered $t$ questions, he retires. When all other players have answered $t$ questions, $P_0$ shares with each of them a key with $\mu^t$ values, the list of the missing cards. These keys belong to the edges of a star, so there is a public key with $\mu^t$ values. Since $\eps\le e$, Lemma~\ref{lem:pubend} applies.
+
+We check the conditions for the moves. After $e-\eps$ missed and $s$ answered questions $P_0$ holds
+\[
+h_0-(\mu-1)(e-\eps+s)\ge(\mu-1)\bigl(\eps+t(m-1)-s\bigr)+1\ge1
+\]
+cards of the rest deck. If he has to ask again, then $s<t(m-1)$, and the number is at least $(\mu-1)(\eps+1)+1\ge\eps+\mu$. The player $P_j$ with $j\ge1$ keeps at least $h_j-t\ge1$ cards, and at least two while he is active. When a player retires, $P_0$ is active. At most $e$ questions are missed, so the questions end.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:D}\,(i) and (ii)]
+For (i) we take $\mu=2$ and $t=K$ in Theorem~\ref{thm:long}. For (ii) let first $h_j\ge2$ for all $j\ge1$. We take $t=1$ and $\mu=m(e+1)$. The type is solvable if $h_0\ge(m(e+1)-1)(e+m-1)+1$. If $h_j=1$ for some $j\ge1$, then the type is unsolvable by Proposition~\ref{prop:merge}.
+\end{proof}
+
+The smallest deck in (i) has $e+(e+K(m-1)+1)+(m-1)(K+1)=2e+2K(m-1)+m$ cards. For $m=2$ Theorem~\ref{thm:B} is better than Theorem~\ref{thm:long}, because a player who learns the class of the other player's hand knows the best card and its owner at once.
+
+\subsection{Three equal hands}
+
+\begin{proof}[Proof of Theorem~\ref{thm:D}\,(iii)]
+Let $m=3$, $K=\lceil\log_2(3(e+1))\rceil$ and $D=K+\lceil K/2\rceil$, and let every hand have at least $e+D+1$ cards. All questions are pair questions, $\mu=2$. For two players $P,Q$ let $d_{PQ}$ be the number of answered questions between them. The degree of a player is the number of answered questions in which he took part. The rule is as follows.
+\begin{itemize}
+\item As long as all degrees are less than $K$, we choose a pair $P,Q$ for which $d_{PQ}$ is largest, and the third player asks.
+\item When a player has degree $K$, he retires. If there are two such players, one of them retires. The other two players ask each other until they share $K$ keys.
+\end{itemize}
+
+Before the retirement the two largest of the three numbers $d_{PQ}$ always differ by at most $1$. This holds at the beginning. An answer does not change the number of the chosen pair, so the largest number grows only if another pair has the same number, and then the two largest differ by $1$. If the largest number stays, the difference does not grow.
+
+Let $w$ be the player who retires, and $u$ and $v$ the other two. When $w$ retires, no degree is larger than $d_{wu}+d_{wv}=K$. So $d_{uv}\le d_{wu},d_{wv}$, and $d_{wu}$ and $d_{wv}$ differ by at most $1$. Hence all three numbers are at most $\lceil K/2\rceil$, and the rule can be followed until $d_{uv}=K$. In the end the degrees of $u$ and $v$ are at most $K+\lceil K/2\rceil=D$, and $w$ has degree $K$.
+
+Now we check that the moves are possible. Before a question, every active player has degree at most $K-1+\lceil K/2\rceil=D-1$, so he holds at least
+\[
+e+D+1-(D-1)-(\text{his own missed questions})\ \ge\ \eps+2
+\]
+cards of the rest deck, since $\eps$ is $e$ minus the number of all missed questions. In the same way every player always keeps at least $\eps+1\ge1$ cards. When $w$ retires, the other two are active.
+
+At the end there are $K$ keys between $u$ and $v$ and $K$ keys between $w$ and the other two. We combine each of the former with one of the latter and get $K$ edge-disjoint spanning trees. So the players obtain a public key with $2^K\ge3(e+1)$ values, and Lemma~\ref{lem:pubend} applies.
+\end{proof}
+
+\section{A remark on the public code protocol}\label{sec:remark}
+
+In this section Definitions, Protocols, Theorems and page numbers refer to \cite{DFSS}. The \emph{public code protocol} (Protocol~6.1) is a protocol for the best-card problem that uses an exchange of secret bits. We describe it for two players. In step~1 each player sets some cards aside: a player with $k\ge1$ good cards sets aside these $k$ cards, and a player without good cards sets aside one card. In step~2 the players exchange $\ell$ secret bits with the cards they have kept. In steps~3 and~4 one player announces the smaller of $e$ and his best card, masked by these bits, and the other announces the best card. Corollary~6.3 states that this protocol is secure and informative if $a,b\ge e+\ell+1$ and one of the inequalities is strict. Step~2 is there carried out by the card pair protocol (Protocol~5.3). In it a player with a maximal number of unnamed cards asks a pair question, the two cards of a pair are then named, and the protocol ends when fewer than two players hold unnamed cards.
+
+\begin{proposition}\label{prop:remark}
+If step~2 of Protocol~6.1 is carried out by Protocol~5.3 as printed, then for every type of Corollary~6.3 there is an execution after which Eve knows who holds the best card.
+\end{proposition}
+
+\begin{proof}
+Let $a\le b$, so $b\ge e+\ell+2$ and $a\ge e+\ell+1\ge e+2$. The case $a>b$ is symmetric. Take a deal in which Alice holds all good cards $0,\dots,e$. She keeps $a-e-1\ge1$ cards, and Bob keeps $b-1>a-e-1$ cards. So Bob asks. Let him always name a card that Alice has kept. Then every answer is yes, each player loses one unnamed card per question, Bob still has more unnamed cards, and he asks again. After $a-e-1$ questions Alice has no unnamed card, and the exchange ends.
+
+Eve knows that the last asker, Bob, had at least as many unnamed cards as Alice before the last question, and that both lost one card. One of them has none now, so Alice has none. Each of the cards that Alice kept was named in one of the $a-e-1$ questions, so she kept exactly $a-e-1$ cards and set aside $e+1\ge2$ cards. A player sets aside more than one card only if all of them are good. So Alice holds all good cards, and she owns the best card.
+\end{proof}
+
+Example~6.4 is such an execution. The type is $(3,4,1)$, and the deal is $(\{0,1,2\},\{3,4,5,6\},\{7\})$. Bob asks for the pair $2,3$, Alice says yes, and the exchange ends. That it ends after one question tells Eve that Alice holds both good cards.
+
+The proposition concerns the bit exchange as it is printed, with the ending just described. If the exchange is stopped as soon as $\ell$ bits are shared, then the run of Example~6.4 is secure, and the argument above does not apply. For the type $(3,4,1)$ other runs still reveal the owner. If Alice asks first, which is allowed when both keep two cards, then Bob has kept only two of his four cards, so he holds both good cards. It also does not show that Protocol~6.1 fails with every bit exchange.
+
+The step in the security proof of Theorem~6.2 that needs attention is the following (p.~23). The owner of the best card gives this card to another player and receives a card $c$ in return, and it is said that the new deal has an execution with the same run. If the owner has at least two good cards and the other player has none, then $c$ is a bad card. In the new deal the first player still has a good card, so in step~1 he must keep $c$ as well. He keeps one card more than before, the bit exchange runs on another type, and the new deal need not have the given run.
+
+This can be repaired by a small change in step~1: every player sets aside exactly $e+1$ cards, among them all his good cards. Then the numbers of kept cards are $a-e-1$ and $b-e-1$ in every deal, and the exchange of the two cards in the proof does not change them. The bit exchange now runs on the type $(a-e-1,b-e-1,2e+1)$, for which Theorem~5.4 requires $a,b\ge e+1+\ell$ and $a+b\ge4e+3+2\ell$.
+
+Protocol~7.1 for three players begins with the same step~1, and its security is said to be checked similarly (p.~26). The solvability of the types in question is not affected. All types of Corollary~6.3 are solvable by Theorem~\ref{thm:A}, and all types of Corollary~7.3, which concerns three players, are solvable by Theorem~\ref{thm:D}\,(i).
+
+\section{Computations}\label{sec:comp}
+
+\emph{What is computed.} Theorem~\ref{thm:C}\,(ii) uses Proposition~\ref{prop:222}, and in Proposition~\ref{prop:count} the two lower bounds and the solution of $(2,2,1)$ with four announcements are computed. These statements rest on computations, and so do the values in Table~\ref{tab:least}. Tables~\ref{tab:base} and~\ref{tab:three} can be checked by hand. All computations are exact.
+
+\emph{The type $(2,2,2)$.} Each player has $15$ possible hands, so there are $2^{30}$ boxes $(X,Y)$, and each of them is represented by one bit. We first mark the good leaves. Then we enlarge the marked family in passes. In a pass for Alice, for each $Y$ and each $X$ let $U(X)$ be the union of all $X'\subseteq X$ for which $(X',Y)$ is marked. For the family $\FF$ the box $(X,Y)$ is marked if $U(X)=X$. For $\FF'$ it is marked if it is secure and the hands in $X\setminus U(X)$ can stop, in the sense of the definition of $\FF'$. It is enough to test this set, because a smaller set of stopping hands is easier to allow. A pass for Bob is the same with the roles exchanged. When a pass for Alice and a pass for Bob add nothing, the marked family is closed, so it is the whole family $\FF$ or $\FF'$. For both families the process ends with $198\,413$ marked boxes, and the box of all hands is not among them. A second program, which shares no code with the first and works with Bob's sets up to permutations of the bad cards, gives the same answer and the same number of marked boxes for both families.
+
+\emph{The type $(3,2,2)$.} Now Alice has $35$ possible hands and Bob has $21$, and $2^{56}$ boxes are too many for a list. We compute $\FF'$, which contains $\FF$. For a set $Y$ of hands of Bob let $S(Y)$ be the family of all sets $X$ of hands of Alice with $(X,Y)\in\FF'$. We determine these families by induction on $|Y|$. Let $C(Y)$ be the family of all $X$ such that $Y$ is a union of proper subsets $I$ with $X\in S(I)$. Let $C'(Y)$ be the family of all $X$ for which $(X,Y)$ is secure and every hand in $Y$ lies in a proper subset $I$ of $Y$ with $X\in S(I)$ or can stop, that is, in all its deals with hands in $X$ both hands are informed over $(X,Y)$. Clearly $C(Y)\subseteq C'(Y)\subseteq S(Y)$.
+
+\begin{lemma}\label{lem:layers}
+The family $S(Y)$ is the least family that contains $C'(Y)$ and all $X$ for which $(X,Y)$ is a good leaf, and that satisfies the condition in the definition of $\FF'$ for unions in the coordinate of Alice, with $Y$ fixed.
+\end{lemma}
+
+\begin{proof}
+Let $G(Y)$ be this least family. Then $G(Y)\subseteq S(Y)$. We show that the family of all boxes $(X,Y)$ with $X\in G(Y)$ satisfies the conditions that define $\FF'$. It contains the good leaves, and it satisfies the condition for Alice. Let $(X,Y)$ be secure, $Y=Y^0\cup Y^1\cup\dots\cup Y^k$ with $X\in G(Y^s)$ for $s\ge1$, and let the hands in $Y^0$ be able to stop. If $Y^s=Y$ for some $s\ge1$, then $X\in G(Y)$. Otherwise all $Y^s$ with $s\ge1$ are proper subsets with $X\in S(Y^s)$, so $X\in C'(Y)\subseteq G(Y)$. Hence $S(Y)\subseteq G(Y)$.
+\end{proof}
+
+It is enough to store the families $N(Y)=S(Y)\setminus C(Y)$. If $X\in S(I)$ and $B\in I$, then there is a set $I'\subseteq I$ with $B\in I'$ and $X\in N(I')$: if $X\notin N(I)$, then $B$ lies in a proper subset $I''$ of $I$ with $X\in S(I'')$, and we continue with $I''$. The families are represented by binary decision diagrams, with one variable for each hand of Alice. One set $Y$ from each class under permutations of the bad cards suffices, which leaves $105\,535$ classes. For $11\,589$ of them $N(Y)$ is not empty. The set of all hands of Alice is in none of the families $S(Y)$ with $Y\ne\emptyset$. In particular it is not in $S(Y)$ for the set $Y$ of all hands of Bob. Two programs carried out this computation. They share no code, and they use different rules to exclude hands of Alice before a family is computed. They agree in the number of classes with $N(Y)\ne\emptyset$ for each size of $Y$, and for each class in the hands of Alice that occur in the boxes $(X,Y)$ with $X\in S(Y)$.
+
+\emph{Numbers of announcements.} If the passes for Alice and Bob alternate, then after $r$ passes the marked boxes are those that can be solved with $r$ announcements, where the player of the last pass speaks first. For $(2,2,1)$ the box of all hands is marked in the fourth pass and not in the third one, for $\FF$ and for $\FF'$, and two programs agree on this. For $(3,2,1)$ we used a different formulation. A solution with two announcements consists of a set $X$ of hands of the first speaker for each of his hands, containing this hand, such that for every hand of the second speaker there is a set $Y$ containing it for which $(X,Y)$ is a good leaf. With silent stops the second speaker may also stop. The first speaker cannot stop at the beginning, because a player who does not hold the card $0$ is not informed then, and at most one player holds it. Given one hand of the first speaker, the existence of $X$ and of all sets $Y$ is a satisfiability problem in propositional logic, with one variable for each hand in each of these sets. It is enough to take one hand from each class under permutations of the bad cards. For each order of the speakers and for each kind of stops at least one of these problems has no solution. The second program for $(2,2,2)$ also treats $(3,2,1)$, for either order of the speakers: for both kinds of stops the box of all hands is marked in the third pass and not in the second one.
+
+\emph{Table~\ref{tab:least}.} The values were computed by three programs that share no code. Each evaluates the recursion given by Lemmas~\ref{lem:end}, \ref{lem:ask} and~\ref{lem:mask} and Theorem~\ref{thm:A}.
+
+\paragraph{Formalization.} The definition of a solvable type by the families $\FF$ and $\FF'$ and the following statements are formalized in Lean~4 with the library Mathlib, without any hypothesis that stands for a missing step: Lemmas~\ref{lem:end}, \ref{lem:ask} and~\ref{lem:mask}; Theorem~\ref{thm:A} and Theorem~\ref{thm:B} without the numbers of announcements, with Proposition~\ref{prop:free}, Lemma~\ref{lem:near} and Table~\ref{tab:base}; Theorem~\ref{thm:C}\,(i) and~(iii); Lemma~\ref{lem:pred}; and Proposition~\ref{prop:two1}. Proposition~\ref{prop:rec}, the numbers of announcements, the computations and Theorem~\ref{thm:D} are not formalized.
+
+\section{Open questions}\label{sec:open}
+
+\begin{question}\label{q:e2}
+Is the type $(4,2,2)$ solvable? For $e=2$ all other types are decided by Theorems~\ref{thm:A}, \ref{thm:B} and~\ref{thm:C}, up to an exchange of Alice and Bob.
+\end{question}
+
+\begin{question}
+Is $(a,b,e)$ unsolvable whenever $a,b\le e$? By Theorem~\ref{thm:C} this is true if one of the hands has one card, if both have two cards, and if one has two cards and the other three.
+\end{question}
+
+\begin{question}
+What is the least $a$ for which $(a,2,e)$ is solvable? Theorem~\ref{thm:B} gives an upper bound that is quadratic in $e$. Is there a bound that is linear in $e$?
+\end{question}
+
+\begin{question}
+Which types have a perfectly secure best-card protocol, in which the announcements do not change the probabilities that Eve assigns to the two owners? The development of such protocols is proposed in \cite{DFSS}. The protocols of the present paper are secure only in the possibilistic sense.
+\end{question}
+
+\begin{question}
+Which types of three players with short hands are solvable for $e\ge1$? By Proposition~\ref{prop:merge} every hand needs two cards, and by Theorem~\ref{thm:D} seven cards in each hand are enough for $e=1$. Is $(3,3,3;1)$ solvable? Is $(2,2,2;1)$?
+\end{question}
+
+\section*{Acknowledgements}
+Bal\'azs Pej\'o was supported by the J\'anos Bolyai Research Scholarship of the Hungarian Academy of Sciences (BO/00148/26).
+
+\section*{Declaration of generative AI use}
+Bal\'azs Pej\'o, working with Claude, found the results of this paper.
+
+\section*{Data availability statement}
+The supplementary material, available at \url{https://github.com/pidzso/cy35} in the folder \texttt{best-card}, contains the protocols of Tables~\ref{tab:base} and~\ref{tab:three} with a program that checks them from the definitions, the programs for Propositions~\ref{prop:222} and~\ref{prop:count} and for Table~\ref{tab:least}, programs that run the protocols of Theorems~\ref{thm:A}, \ref{thm:B} and~\ref{thm:D} for small types and the executions of Section~\ref{sec:remark}, control cases that the programs must reject, and the Lean~4 formalization described in Section~\ref{sec:comp}. A program that reports a type or a state as solvable from an explicit protocol lists all deals at every end and tests every hand of a player and of Eve.
+
+{\small\begin{thebibliography}{99}
+
+\bibitem{AAADH} M. H. Albert, R. E. L. Aldred, M. D. Atkinson, H. P. van Ditmarsch, C. C. Handley, Safe communication for card players by combinatorial designs for two-step protocols, \emph{Australas. J. Combin.} 33 (2005), 33--46.
+
+\bibitem{ACDFJS} M. Albert, A. Cord\'on-Franco, H. van Ditmarsch, D. Fern\'andez-Duque, J. J. Joosten, F. Soler-Toscano, Secure communication of local states in interpreted systems, in: \emph{International Symposium on Distributed Computing and Artificial Intelligence}, Advances in Intelligent and Soft Computing, Springer, 2011, 117--124, \url{https://doi.org/10.1007/978-3-642-19934-9_15}.
+
+\bibitem{BHW} D. Beaver, S. Haber, P. Winkler, On the isolation of a common secret, in: \emph{The Mathematics of Paul Erd\H{o}s II}, Algorithms and Combinatorics, Springer, 1997, 121--135, \url{https://doi.org/10.1007/978-3-642-60406-5_12}.
+
+\bibitem{DFSS} H. van Ditmarsch, D. Fern\'andez-Duque, V. Sundararajan, S. P. Suresh, Who holds the best card? Secure communication of optimal secret bits, \emph{Australas. J. Combin.} 80(1) (2021), 1--29.
+
+\bibitem{FPR} M. J. Fischer, M. S. Paterson, C. Rackoff, Secret bit transmission using a random deal of cards, in: \emph{Distributed Computing and Cryptography}, DIMACS Series in Discrete Mathematics and Theoretical Computer Science 2, American Mathematical Society, 1991, 173--181, \url{https://doi.org/10.1090/dimacs/002/11}.
+
+\bibitem{FW91} M. J. Fischer, R. N. Wright, Multiparty secret key exchange using a random deal of cards, in: \emph{Advances in Cryptology -- CRYPTO '91}, Lecture Notes in Computer Science 576, Springer, 1992, 141--155, \url{https://doi.org/10.1007/3-540-46766-1_10}.
+
+\bibitem{KMN} K. Koizumi, T. Mizuki, T. Nishizeki, Necessary and sufficient numbers of cards for the transformation protocol, in: \emph{Computing and Combinatorics, COCOON 2004}, Lecture Notes in Computer Science 3106, Springer, 2004, 92--101, \url{https://doi.org/10.1007/978-3-540-27798-9_12}.
+
+\bibitem{MSN} T. Mizuki, H. Shizuya, T. Nishizeki, Dealing necessary and sufficient numbers of cards for sharing a one-bit secret key, in: \emph{Advances in Cryptology -- EUROCRYPT '99}, Lecture Notes in Computer Science 1592, Springer, 1999, 389--401, \url{https://doi.org/10.1007/3-540-48910-X_27}.
+
+\bibitem{Pcap} B. Pej\'o, Weak and perfect capacities of a deal of cards, and a stability theorem for set pairs, preprint, 2026, \url{https://github.com/pidzso/cy35}, folder \texttt{capacities}.
+
+\end{thebibliography}}
+
+\end{document}

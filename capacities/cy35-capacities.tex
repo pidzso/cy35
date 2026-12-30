@@ -1,0 +1,658 @@
+\documentclass[11pt]{article}
+\usepackage[hmargin=1in,vmargin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{tikz}
+\usepackage{xurl}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\newtheorem{question}[theorem]{Question}
+\theoremstyle{plain}
+\newtheorem{mainthm}{Theorem}
+\renewcommand{\themainthm}{\Alph{mainthm}}
+
+\newcommand{\wcap}{\mathrm{wcap}}
+\newcommand{\pcap}{\mathrm{pcap}}
+\newcommand{\FN}{\mathcal{F}_N}
+\newcommand{\ext}{\textstyle\bigwedge}
+
+\title{Weak and perfect capacities of a deal of cards,\\ and a stability theorem for set pairs}
+\author{Bal\'azs Pej\'o\\[2pt] {\small CrySyS Lab, Budapest University of Technology and Economics, Budapest, Hungary}\\ {\small\texttt{pejo@crysys.hu}}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Two players hold disjoint random hands of $a$ and $b$ cards from a deck of $d$ cards and talk in public. The weak capacity $\wcap(a,b;d)$ is the largest $N$ such that they can agree on one of $N$ values while an eavesdropper can never rule out any value; for the perfect capacity $\pcap(a,b;d)$ all values must stay equally likely. We prove that $\wcap(a,b;d)=\binom{a+b}{a}-\min(a,b)$ for every $d>a+b$. The upper bound rests on a stability theorem for Bollob\'as' set-pair theorem: if $|A_i|=a$, $|B_i|=b$, $A_i\cap B_i=\emptyset$ for $i\le N$, $A_i\cap B_\ell\ne\emptyset$ for $i\ne\ell$, and the sets $A_i\cup B_i$ are not all equal, then $N\le\binom{a+b}{a}-\min(a,b)$, except for one system with $a=b=2$ and $N=5$. The bound is sharp for $(a,b)\ne(1,1)$. With a bound of Fischer and Wright it follows that $\pcap(a,b;d)=1<\wcap(a,b;d)$ if $d>2ab$ and $\max(a,b)\ge2$, so their conjecture that the two capacities are always equal fails; a counterexample is implicit in work of Beaver, Haber and Winkler. We also determine $\pcap(a,b;d)$ whenever a Steiner system $S(b,d-a,d)$ exists.
+\end{abstract}
+
+\noindent\textbf{Keywords:} set-pair system, Bollob\'as' theorem, stability, exterior algebra, secret key exchange, deal of cards, Steiner system.
+
+\noindent\textbf{MSC 2020:} 05D05 (primary); 94A60, 05B05, 15A75 (secondary).
+
+\section{Introduction}\label{sec:intro}
+
+\subsection{The question}
+
+A deck of $d$ different cards is shuffled. Alice gets $a$ cards, Bob gets $b$ cards, and the remaining $d-a-b$ cards are put aside unseen. Each player sees only their own hand. Alice and Bob want to agree on a secret, but everything they say is heard by an eavesdropper, Eve. They have met before and may have fixed a protocol, but Eve knows the protocol as well. What Alice and Bob have in common is only this: a card in Alice's hand is not in Bob's. Can they create a secret from this in public, and how large can it be?
+
+Fischer and Wright \cite{FW96} gave this question a general form, for any number of players. A \emph{signature} $(s_1,\dots,s_k;d)$ says that there are $k$ players, that the $i$-th player gets $s_i$ cards, and that the deck has $d\ge s_1+\dots+s_k$ cards. All deals are equally likely. The players may also use private random numbers, they send public messages for a fixed number of rounds, and at the end each of them computes a value in a set of $N$ values. All players must always end with the same value, which is called the \emph{key}. There are two notions of secrecy.
+\begin{itemize}
+\item The key is \emph{perfect} if, whatever conversation Eve has heard, all $N$ values are equally likely for her.
+\item The key is \emph{weak} if, whatever conversation Eve has heard, she cannot rule out any of the $N$ values. Some of them may be more likely than others.
+\end{itemize}
+The \emph{perfect capacity} $\pcap(s_1,\dots,s_k;d)$ and the \emph{weak capacity} $\wcap(s_1,\dots,s_k;d)$ are the largest $N$ for which a perfect and a weak key with $N$ values can be created. A key with two values is called a \emph{bit}. A perfect key is weak, so $1\le\pcap\le\wcap$, and capacity $1$ means that no secret can be created. In \cite{FW96} the exact determination of both capacities is left open, and it is conjectured there that $\pcap=\wcap$ for every signature.
+
+\begin{example}[The signature $(2,1;5)$]\label{ex:215}
+The deck is $1,2,3,4,5$, Alice holds two cards, Bob holds one, and two cards are put aside. The players create a weak bit with four messages.
+\begin{enumerate}
+\item Bob names a card that he does not hold. It is removed, and four cards stay in play.
+\item Alice names two of these four cards. If one of her cards has just been removed, then she must not name her other card.
+\item Bob names one of these two cards that he does not hold. It is removed, and three cards stay in play.
+\item Alice holds one or two of these three cards. If she holds only one of them, she names it. If she holds two, she names any of the three.
+\end{enumerate}
+The bit is the answer to the question \emph{does Bob hold the card that Alice named last?} Bob knows the answer. Alice knows it too: if she holds two of the last three cards, then she knows that Bob holds the third, and otherwise she has named her own card, and the answer is no. Figure~\ref{fig:215} shows a possible conversation, in which Bob names $5$, Alice names $3$ and $4$, Bob names $4$, and Alice names~$1$. If Bob holds $1$, then Alice holds $2$ and $3$. If he holds $2$ or $3$, then she holds $1$ and one of three other cards. Every one of these seven deals can produce this conversation, so Eve can rule out neither answer. If all choices are made with equal probabilities, then the answer no has probability $30/31$, so this bit is not perfect. By Theorem~\ref{thm:C} there is no perfect bit for this signature.
+\end{example}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=0.95,every node/.style={font=\small}]
+\begin{scope}
+\foreach \h/\y in {12/3.5,13/3,14/2.5,15/2,23/1.5,24/1,25/0.5,34/0}{\coordinate (L\h) at (0,\y); \fill (L\h) circle (1.6pt); \node[left] at (L\h) {$\h$};}
+\foreach \c/\y in {1/3,2/1.75,3/0.5}{\coordinate (R\c) at (3,\y); \fill (R\c) circle (1.6pt); \node[right] at (R\c) {$\c$};}
+\foreach \h/\c in {12/3,13/2,14/2,14/3,15/2,15/3,23/1,24/1,24/3,25/1,25/3,34/1,34/2}{\draw (L\h)--(R\c);}
+\node at (0,4.2) {Alice}; \node at (3,4.2) {Bob};
+\node at (1.5,-0.7) {before the last message};
+\end{scope}
+\begin{scope}[xshift=7cm]
+\foreach \h/\y in {23/3.2,12/2.2,13/1.6,14/1,15/0.4}{\coordinate (M\h) at (0,\y); \fill (M\h) circle (1.6pt); \node[left] at (M\h) {$\h$};}
+\foreach \c/\y in {1/3.2,2/1.7,3/0.8}{\coordinate (S\c) at (3,\y); \fill (S\c) circle (1.6pt); \node[right] at (S\c) {$\c$};}
+\draw[very thick] (M23)--(S1);
+\foreach \h/\c in {12/3,13/2,14/2,14/3,15/2,15/3}{\draw (M\h)--(S\c);}
+\node at (0,4.2) {Alice}; \node at (3,4.2) {Bob};
+\node at (1.5,3.5) {yes}; \node at (1.5,2.35) {no};
+\node at (1.5,-0.7) {after the last message};
+\end{scope}
+\end{tikzpicture}
+\caption{The protocol of Example~\ref{ex:215} for $(2,1;5)$, in the conversation $5$; $3,4$; $4$; $1$. The points are the hands that are consistent with the conversation, and the lines are the possible deals. The last message cuts the connected graph on the left into two components, which are the two values of the bit.}\label{fig:215}
+\end{figure}
+
+\subsection{Results}
+
+Our first theorem determines the weak capacity for two players.
+
+\begin{mainthm}\label{thm:A}
+For all $a,b\ge1$,
+\[
+\wcap(a,b;a+b)=\binom{a+b}{a}\qquad\text{and}\qquad \wcap(a,b;d)=\binom{a+b}{a}-\min(a,b)\quad\text{for every } d\ge a+b+1 .
+\]
+\end{mainthm}
+
+If no card is left over, then both players know the whole deal, and the deal is the key. As soon as one card is left over, the weak capacity drops by $\min(a,b)$, and further cards do not change it. This is in contrast with the perfect capacity, which is $1$ for every $d>2ab$.
+
+The upper bound in Theorem~\ref{thm:A} comes from extremal set theory. Let $a,b\ge1$. A \emph{set-pair system of type $(a,b)$} is a family of pairs $(A_i,B_i)$, $i=1,\dots,N$, of finite sets with $|A_i|=a$, $|B_i|=b$, $A_i\cap B_i=\emptyset$, and $A_i\cap B_\ell\ne\emptyset$ for all $i\ne\ell$. Bollob\'as' theorem \cite{Bol} says that $N\le\binom{a+b}{a}$. Equality holds for the \emph{full system} on a set $S$ of $a+b$ points, which consists of all pairs $(T,S\setminus T)$ with $T\subset S$ and $|T|=a$. In a full system all unions $A_i\cup B_i$ are equal. The \emph{pentagon system} is the system of type $(2,2)$ with $N=5$ pairs
+\[
+A_i=\{i,i+1\},\quad B_i=\{i+2,i+4\},\qquad i\in\mathbb Z/5 ,
+\]
+see Figure~\ref{fig:systems}.
+
+\begin{mainthm}\label{thm:B}
+Let $(A_i,B_i)$, $i=1,\dots,N$, be a set-pair system of type $(a,b)$ in which the sets $A_i\cup B_i$ are not all equal. Then
+\[
+N\le\binom{a+b}{a}-\min(a,b),
+\]
+unless $a=b=2$, $N=5$ and the system is the pentagon system, up to the names of the points. For every $(a,b)\ne(1,1)$ the bound is attained by a system in which the sets $A_i\cup B_i$ are not all equal.
+\end{mainthm}
+
+Such a statement is called a stability theorem: a system that is almost as large as possible has the structure of the largest one. For $a=b=1$ no system with unequal unions exists, because two pairs must be $(\{p\},\{q\})$ and $(\{q\},\{p\})$.
+
+Theorem~\ref{thm:A} and the bound of \cite{FW96} on the perfect capacity show that the conjecture of Fischer and Wright is false, and that the two capacities can be arbitrarily far apart.
+
+\begin{mainthm}\label{thm:C}
+Let $a,b\ge1$, $\max(a,b)\ge2$ and $d>2ab$. Then
+\[
+\pcap(a,b;d)=1<\max(a,b)\le\wcap(a,b;d).
+\]
+The least number of cards in a deck for which $\pcap<\wcap$ occurs is $5$, among all signatures of at least two players with nonempty hands. It occurs for the signature $(2,1;5)$, where the capacities are $1$ and $2$.
+\end{mainthm}
+
+A counterexample to the conjecture is implicit in a protocol of Beaver, Haber and Winkler \cite{BHW}; we explain this in Section~\ref{sec:conj}.
+
+For the perfect capacity we have a lower bound from packings, which is exact in many cases. Let $\pi(d,p,b)$ be the largest number of $p$-subsets of a $d$-set such that no two of them have $b$ common elements. A \emph{Steiner system} $S(b,p,d)$ is a family of $p$-subsets of a $d$-set, called blocks, such that every $b$-subset of the $d$-set lies in exactly one of them.
+
+\begin{mainthm}\label{thm:D}
+Let $a,b\ge1$ and $d\ge a+b$. Then
+\[
+\max\bigl(\pi(d,d-a,b),\,\pi(d,d-b,a)\bigr)\ \le\ \pcap(a,b;d)\ \le\ \left\lfloor\binom db\Big/\binom{d-a}b\right\rfloor .
+\]
+In particular $\pcap(a,1;d)=\lfloor d/(d-a)\rfloor$ for every $d\ge a+1$, and $\pcap(a,b;d)=\binom db/\binom{d-a}b$ whenever a Steiner system $S(b,d-a,d)$ exists.
+\end{mainthm}
+
+The upper bound is Theorem~7.2 of \cite{FW96}, where it is noted that for two players it is also implied by a result of Maurer \cite{Mau}. For example, the seven lines of the Fano plane give $\pcap(4,2;7)=7$, and the Steiner system $S(3,4,8)$ gives $\pcap(4,3;8)=14$. The weak capacities are $13$ and $32$. For a hand of one card both capacities are known: $\pcap(a,1;d)=\lfloor d/(d-a)\rfloor$ and $\wcap(a,1;d)=a$ for $d\ge a+2$.
+
+For more than two players we prove that hands of one card each are useless, for every deck and every number of players, except in the trivial case $(1,1;2)$ (Theorem~\ref{thm:ones}). We also give the weak capacities of nine signatures with three and four players, found by an exact computation (Table~\ref{tab:values}).
+
+\subsection{Relation to earlier work}
+
+\emph{Deals of cards.} The use of a random deal for secret communication was studied by Fischer, Paterson and Rackoff \cite{FPR}, by Beaver, Haber and Winkler \cite{BHW} and by Fischer and Wright \cite{FW91,FW96}. The first of these papers contains a protocol for a perfect bit for two players with $a+b\ge (d-a-b)+2$, which stays secret if Eve sees the undealt cards. Later work on such protocols, for example \cite{MSN,KMN}, also concerns perfect keys. That a set of $a+b$ cards all of which are held by Alice and Bob is worth a key with $\binom{a+b}a$ values is used in \cite{KMN}.
+
+The weak notion is the one of \cite{BHW}, where secrecy is judged by certainty and not by probability. The authors describe the graphs from which two players can isolate a common secret as the smallest class that contains the disconnected bipartite graphs and is closed under coverings of one side. Proposition~\ref{prop:boxes} below is a version of this description for deals, for $N$ values and for any number of players. Recently Beimel, Ishai, Kushilevitz and Li \cite{BIKL} began a systematic study of weak privacy, where the adversary must not be able to rule out any secret, for secret sharing, randomized encodings and secure computation. In the companion paper \cite{Pbc} the secret is prescribed: Alice and Bob want to learn which of them holds the best card that is not put aside, and Eve, who sees the cards put aside, must not be able to exclude either of them.
+
+The conjecture that $\pcap=\wcap$ for all signatures appears in the thesis of Wright \cite{Wri} and in \cite{FW96}. For hands of one card, Fischer and Wright announced without proof that, except for $(1,1;2)$, there is no perfect key of $n\ge1$ bits against an Eve who also sees the remaining cards \cite[Theorem~4.3]{FW91}. For $d=k\ge3$ they proved $\wcap=1$ \cite[Theorem~6.5]{FW96}. Theorem~\ref{thm:ones} covers all $d$ and $k$ and implies the announced statement. The protocol behind Theorem~\ref{thm:D}, in which Alice announces a list of possible hands that Bob can resolve, is the known one-announcement solution of the Russian cards problem, see \cite{AAADH}. In that problem Alice and Bob want to tell each other their whole hands by public announcements, and Eve must not learn who holds any of the cards that are not hers. When Bob holds one card, the lower bound in Theorem~\ref{thm:D} comes from disjoint blocks of $d-a$ cards, one of which is the set of cards that Alice lacks; for $(2,1;4)$ this is the first protocol in \cite[Section~1.1]{FW96}, and it is also the first step in the proof of \cite[Theorem~5.1]{BHW}. That $\wcap(1,1;3)=1$ is shown in \cite[Section~4]{BHW}, and that $\pcap(a,b;d)=1$ for $d>2ab$ follows from \cite[Theorem~3]{FPR}. To our knowledge, for $d\ge a+b+1$, the other values in Theorem~\ref{thm:A} are new, the exact values greater than $1$ in Theorem~\ref{thm:D} have not been stated apart from $\pcap(2,1;4)$, and the conjecture had not been answered.
+
+\emph{Set pairs.} The equality case of Bollob\'as' theorem is classical: if $N=\binom{a+b}a$, then the system is full; a proof is in \cite{SW}. The use of exterior powers for set pairs goes back to Lov\'asz, see \cite{SW}. The pentagon system occurs in the work of F\"uredi, Gy\'arf\'as and Kir\'aly \cite{FGK} on set pairs with $|A_i\cap B_\ell|=1$ for $i\ne\ell$. For $\min(a,b)=1$ the bound of Theorem~\ref{thm:B} is elementary. For $\min(a,b)=2$ it can be derived from known results. Let $a=2$ and let the $A_i$ be the edges of a graph on $v$ vertices. The case $v\le b+2$ is immediate. For $v=b+3$ the complementary graph has diameter two and no vertex joined to all others, so by a theorem of Erd\H{o}s, R\'enyi and S\'os, quoted in \cite[Theorem~1.6]{HLQX}, it has at least $2v-5$ edges; this gives the bound for $b\ge3$, and for $b=2$ it gives $N\le5$ with equality only for the cycle $C_5$. For $v\ge b+4$ the bound follows from a recent theorem of Bai \cite[Theorem~4.1]{Bai2}. For $\tau$-critical graphs, that is, for $a=2$ and first sets $A_i$ that form a graph in which the deletion of any edge lowers the least size of a vertex cover, it follows from the bound of Gy\'arf\'as and Lehel \cite{GL} on the number of vertices plus edges, with the same exception, the cycle $C_5$. An approximate stability theorem for $b$ very large in terms of $a$ was given recently by Bai \cite{Bai1}: if $N$ is close to $\binom{a+b}a$, then almost all $a$-subsets of some set of $a+b$ points are first sets of the system. A weak asymptotic form of stability is in the work of Iarovikova, Kupavskii, Liu, Lobatskii and Shubin \cite{IKLLS}, who bound the number of pairs plus the size of the ground set. We are not aware of an exact bound for general $a$ and $b$.
+
+\subsection{Idea of the proofs}
+
+At every moment of a conversation, the deals that Eve considers possible are the deals in a \emph{box} $X\times Y$, where $X$ and $Y$ are the sets of hands with which Alice and Bob could have said what they said. A message splits one side of the box into parts, which may overlap. The conversation may end when the bipartite graph of the possible deals has at least $N$ components, one for each value.
+
+At the end of a successful conversation, choose one deal from each of $N$ components. A hand of Alice from one component and a hand of Bob from another one are never disjoint, because otherwise they would form a deal that joins the two components. So the $N$ deals form a set-pair system, whatever the size of the deck. Suppose now that $N>\binom{a+b}a-\min(a,b)$. If some hand had two partners in the end box, then there would be two systems that differ in one set only, and Theorem~\ref{thm:B} excludes this (the pentagon system needs one more line). So in every end box each hand has at most one partner. A short argument shows that this property is preserved when one goes back from the ends of the conversation to its beginning. But at the beginning every hand has several partners if a card is left over. This proves the upper bound in Theorem~\ref{thm:A}. For the lower bound we give a protocol that extends Example~\ref{ex:215}.
+
+For Theorem~\ref{thm:B} we represent the points of the system by vectors in general position in a space of dimension $a+b$ and use exterior powers, as in Lov\'asz' proof of Bollob\'as' theorem. The new step is to fix a point $x$ and to pass to the quotient by its vector. The pairs whose first set contains $x$ then give a space of tensors of degree $a-1$, and the Kruskal--Katona theorem (on the least number of $(c-1)$-sets contained in the members of a family of $c$-sets) bounds the dimension of what this space generates. If $N$ is close to $\binom{a+b}a$, this shows that almost every pair contains $x$ in one of its two sets. This holds for every point $x$, and a count of the points that a pair misses gives a contradiction if there are more than $a+b$ points. A few small cases need separate arguments; one of them is where the pentagon appears.
+
+\emph{What is proved by hand and what is computed.} Theorems~\ref{thm:A}, \ref{thm:B} and~\ref{thm:D}, Theorem~\ref{thm:ones} and the first part of Theorem~\ref{thm:C} are proved by hand. The minimality of the deck of $5$ cards in Theorem~\ref{thm:C} uses one computed bound, $\wcap(2,1,1;4)\le2$. The values in Table~\ref{tab:values} and the numbers of extremal systems of types $(3,2)$ and $(4,2)$ in Remark~\ref{rem:extremal} are computed; see Section~\ref{sec:comp}.
+
+\section{Weak keys and boxes}\label{sec:boxes}
+
+Let $(s_1,\dots,s_k;d)$ be a signature with $k\ge2$, $s_i\ge1$ and $s_1+\dots+s_k\le d$. A \emph{hand} of player $i$ is a set of $s_i$ cards. A \emph{deal} is a $k$-tuple $(H_1,\dots,H_k)$ of pairwise disjoint hands, $H_i$ a hand of player $i$. We use the model of \cite{FW96}. Every player has a private random value from a finite set, independent of the deal and of the other random values. In each of a fixed number of rounds every player sends a message, which is a function of the player's hand, the player's random value and the messages of the earlier rounds. At the end each player computes an output from the player's hand, the player's random value and the conversation. A conversation \emph{occurs} if it has positive probability. The conditions for a weak key with $N$ values are that the outputs of all players are always equal and that, given any conversation that occurs, each of the $N$ values has positive probability. For a perfect key each value has conditional probability $1/N$, given any conversation that occurs. These conditions are equivalent to the definitions of \cite[Section~3.1]{FW96} against an Eve who sees nothing but the conversation; compare \cite[Lemmas~3.8 and~3.9]{FW96}.
+
+A \emph{box} is a product $X_1\times\dots\times X_k$, where $X_i$ is a set of hands of player $i$. The deals \emph{in} the box are the deals $(H_1,\dots,H_k)$ with $H_i\in X_i$ for all $i$. The \emph{full box} is the box in which each $X_i$ consists of all hands of player $i$. Call two deals of a box adjacent if some player has the same hand in both. The classes of the equivalence relation generated by adjacency are the \emph{components} of the box. A box is an \emph{$N$-leaf} if its deals form at least $N$ components.
+
+\begin{definition}\label{def:FN}
+$\FN$ is the least family of boxes that contains all $N$-leaves and all boxes without a deal and that is closed under finite unions in one coordinate: if $X_i=X_i^1\cup\dots\cup X_i^r$ and each box $X_1\times\dots\times X_i^\nu\times\dots\times X_k$, $\nu=1,\dots,r$, is in $\FN$, then $X_1\times\dots\times X_i\times\dots\times X_k$ is in $\FN$.
+\end{definition}
+
+\begin{proposition}\label{prop:boxes}
+Let $N\ge2$. There is a weak key with $N$ values for the signature $(s_1,\dots,s_k;d)$ if and only if the full box is in $\FN$.
+\end{proposition}
+\begin{proof}
+Suppose that a protocol for such a key is given. The messages of one round do not depend on each other, so we may read them one after the other. For a partial or complete conversation $\gamma$ let $X_i(\gamma)$ be the set of the hands with which player $i$, for some random value of positive probability, sends all messages that $\gamma$ ascribes to player $i$, and let $X(\gamma)=X_1(\gamma)\times\dots\times X_k(\gamma)$. The random values are independent of the deal and of each other. So a deal can occur together with $\gamma$ if and only if it is in the box $X(\gamma)$. For the empty conversation this is the full box. If the next message after $\gamma$ is sent by player $i$, then $X_i(\gamma)$ is the union of the sets $X_i(\gamma\mu)$ over the possible messages $\mu$, and the other coordinates do not change. So it is enough to show that $X(\gamma)\in\FN$ for every complete conversation $\gamma$.
+
+Let $\gamma$ be complete. If $X(\gamma)$ contains no deal, then it is in $\FN$. Otherwise $\gamma$ occurs. By \cite[Lemmas~4.2 and~4.3]{FW96}, given the conversation $\gamma$, the output is a function of the deal, and it is the same for two deals in which some player has the same hand. So it is constant on every component of $X(\gamma)$. As all $N$ values are possible, $X(\gamma)$ is an $N$-leaf.
+
+Conversely, let the full box be in $\FN$. Then there is a finite tree of boxes with the full box at the root, in which every inner node is the union of its children in one coordinate and every end is an $N$-leaf or a box without a deal. The players walk down in this tree. At an inner node that is a union in coordinate $i$, player $i$ announces a random one of the children whose $i$-th coordinate contains the player's hand, each with positive probability. Empty messages are added to make the number of rounds constant. The deal is always in the box that has been reached, so the walk ends in an $N$-leaf. For each $N$-leaf in the tree a map from its components onto a fixed set of $N$ values is fixed in advance, and the key is the value of the component of the deal. Every player knows it, because all deals of the box with the same hand of this player are in one component. Every deal of the last box is in all boxes on the way, so it can produce the same walk. So all $N$ values are possible for Eve.
+\end{proof}
+
+For two players we write a box as $X\times Y$, with $X$ a set of $a$-sets and $Y$ a set of $b$-sets. The deals of the box are the edges of a bipartite graph on $X$ and $Y$, in which two hands are joined if they are disjoint. Joined hands are called \emph{partners}. The components of the box are the components of this graph that have an edge.
+
+\section{The weak capacity for two players}\label{sec:weak}
+
+In this section we prove Theorem~\ref{thm:A}, using Theorem~\ref{thm:B} for the upper bound. Let $a,b\ge1$.
+
+\subsection{The case \texorpdfstring{$d=a+b$}{d=a+b}}
+
+Both players know the deal, and there are $\binom{a+b}a$ equally likely deals. So the deal is a perfect key, without any conversation. On the other hand a weak key has at most as many values as a player has hands \cite[Theorem~4.4]{FW96}. So
+\begin{equation}\label{eq:whole}
+\pcap(a,b;a+b)=\wcap(a,b;a+b)=\binom{a+b}a .
+\end{equation}
+
+\subsection{Lower bound}
+
+Let $d\ge a+b+1$. We may assume $b\le a$, and we have to describe a weak key with $\binom{a+b}a-b$ values. Alice holds the $a$-set $A$, Bob the $b$-set $U$. Whenever a player has a choice, it is made at random, and every allowed choice has positive probability. We say that a hand \emph{can produce} the conversation so far if its owner can have sent his messages in it with this hand. As the choices of the players are independent, a deal can produce a conversation if and only if both its hands can. During the protocol there is a set $K$ of \emph{live} cards, known to all. The \emph{trace} of a hand $A'$ of Alice is $A'\cap K$. The following statement $I(K)$ holds at every stage.
+\begin{itemize}
+\item[(i)] $U\subset K$, and the trace $t=A\cap K$ has $a-1$ or $a$ cards.
+\item[(ii)] Every set of $a-1$ or $a$ live cards is the trace of a hand of Alice that can produce the conversation so far, and every $b$-set of live cards is a hand of Bob that can produce it.
+\end{itemize}
+
+\emph{Start.} Bob names a card $z\notin U$, which exists as $d>b$. Let $K$ be the deck without $z$. Then (i) holds. For (ii), a set of $a$ live cards is itself a hand, and a set $t'$ of $a-1$ live cards is the trace of $t'\cup\{z\}$; and with every $b$-subset of $K$ Bob can name $z$. So $I(K)$ holds, and $|K|=d-1\ge a+b$.
+
+\emph{Round, while $|K|\ge a+b+1$.} Alice names a set $W$ of $b+1$ live cards. If her trace $t$ has $a-1$ cards, then $W$ must be disjoint from $t$; this is possible, as $|K|-(a-1)\ge b+2$. If $|t|=a$, every $W$ is allowed. Bob names a card $w\in W$ that he does not hold. The new live set is $K'=K\setminus\{w\}$.
+
+We check $I(K')$. Clearly $U\subset K'$. A trace of $a-1$ cards does not contain $w$ and stays the same, and a trace of $a$ cards loses at most $w$. So (i) holds. For (ii) let $t'\subset K'$ have $a-1$ or $a$ cards, and let $t''$ be $t'\cup\{w\}$ in the first case and $t'$ in the second. By $I(K)$ the $a$-set $t''$ is the trace $A'\cap K$ of a hand $A'$ that can produce the conversation before this round. With this trace Alice can name $W$, and $A'\cap K'=t'$. With every $b$-subset of $K'$ Bob can name $w$. So $I(K')$ holds.
+
+\emph{End, $|K|=a+b$.} Alice names a set $P$ of $a-1$ live cards: $P=t$ if $|t|=a-1$, and any $(a-1)$-subset of $K$ if $|t|=a$. The set $K\setminus P$ has $b+1$ cards. Divide the $b$-subsets of $K$ into classes, such that the $b+1$ subsets of $K\setminus P$ form one class and each other $b$-subset is a class of its own. There are
+\[
+\binom{a+b}b-(b+1)+1=\binom{a+b}a-b
+\]
+classes. The key is the class of $U$.
+
+Bob knows the key. If $|t|=a$, then Alice knows that $U=K\setminus t$. If $|t|=a-1$, then $P=t$, and $U$ is contained in $K\setminus P$, so she knows the class. Finally let $U'$ be any $b$-subset of $K$. By $I(K)$ there is a hand $A'$ with the trace $K\setminus U'$, which has $a$ cards, such that the deal $(A',U')$ can produce the conversation before the last message, and with this trace Alice can name $P$. So all classes are possible for Eve, and the key is weak. This proves
+\begin{equation}\label{eq:lower}
+\wcap(a,b;d)\ge\binom{a+b}a-\min(a,b)\qquad\text{for } d\ge a+b+1 .
+\end{equation}
+The protocol has $2(d-a-b)$ messages. For $(2,1;5)$ it is the protocol of Example~\ref{ex:215}.
+
+\subsection{Upper bound}
+
+Call a box of two players a \emph{matching} if every hand in it has at most one partner in it.
+
+\begin{lemma}\label{lem:union}
+Let $N\ge2$, and suppose that every $N$-leaf for the signature $(a,b;d)$ is a matching. Then every box in $\FN$ that contains a deal is an $N$-leaf, and so it is a matching.
+\end{lemma}
+\begin{proof}
+It is enough to show that the family of the boxes without a deal and the $N$-leaves is closed under finite unions in one coordinate, and by symmetry we may take the first one. Let $X=X^1\cup\dots\cup X^r$, let each $X^\nu\times Y$ be an $N$-leaf or a box without a deal. If none of them contains a deal, then neither does $X\times Y$; so let $X^1\times Y$ contain one. If a hand in $X^\nu$ has a partner in $Y$, then $X^\nu\times Y$ is an $N$-leaf and hence a matching, so this hand has only one partner in $Y$. So the components of $X\times Y$ are stars, whose centres are the hands in $Y$ that have a partner in $X$. At least $N$ hands in $Y$ have a partner in $X^1$, as $X^1\times Y$ is a matching with at least $N$ components. So $X\times Y$ is an $N$-leaf.
+\end{proof}
+
+\begin{lemma}\label{lem:leaf}
+If $N>\binom{a+b}a-\min(a,b)$, then every $N$-leaf for a signature $(a,b;d)$ is a matching.
+\end{lemma}
+\begin{proof}
+We have $N\ge2$, as $\binom{a+b}a\ge a+b$. Suppose that a hand $A$ in an $N$-leaf has two partners $B$ and $B'$; the case of a hand of Bob with two partners is the same with the roles exchanged. Choose a deal $(A_i,B_i)$, $i=2,\dots,N$, from each of $N-1$ components that do not contain the hand $A$. Hands of Alice and Bob from different components are not disjoint. So
+\[
+(A,B),(A_2,B_2),\dots,(A_N,B_N)\qquad\text{and}\qquad (A,B'),(A_2,B_2),\dots,(A_N,B_N)
+\]
+are set-pair systems of type $(a,b)$. By Theorem~\ref{thm:B}, for each of them either all unions of the two sets of a pair are equal, or $a=b=2$, $N=5$ and the system is the pentagon system.
+
+If the unions are equal in both systems, then $A\cup B=A_2\cup B_2=A\cup B'$, so $B=B'$, a contradiction. If one of the two systems is the pentagon system, then $A,A_2,\dots,A_5$ are the five edges of a cycle of length $5$, and $A_2,\dots,A_5$ are the four edges of a path on five points. The only pair of points that meets all four edges of this path consists of its second and its fourth point. But $B$ and $B'$ are both pairs of points that meet $A_2,\dots,A_5$. So again $B=B'$, a contradiction.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:A}]
+The case $d=a+b$ is \eqref{eq:whole}, and the lower bound for $d\ge a+b+1$ is \eqref{eq:lower}. Let $d\ge a+b+1$ and $N>\binom{a+b}a-\min(a,b)$. By Lemmas~\ref{lem:union} and~\ref{lem:leaf} every box in $\FN$ that contains a deal is a matching. In the full box every hand of Alice has $\binom{d-a}b\ge b+1\ge2$ partners. So the full box is not in $\FN$, and by Proposition~\ref{prop:boxes} there is no weak key with $N$ values.
+\end{proof}
+
+\section{The conjecture of Fischer and Wright}\label{sec:conj}
+
+\begin{proof}[Proof of Theorem~\ref{thm:C}]
+Let $d>2ab$ and $\max(a,b)\ge2$. As $2ab\ge a+b$, we have $d\ge a+b+1$. By symmetry let $a\ge b$. By Theorem~\ref{thm:A},
+\[
+\wcap(a,b;d)=\binom{a+b}b-b\ge(a+b)-b=a=\max(a,b)\ge2 .
+\]
+A random $b$-set of cards meets a given $a$-set with probability at most $ab/d<1/2$. So $\binom{d-a}b/\binom db>1/2$, and $\pcap(a,b;d)=1$ by the upper bound in Theorem~\ref{thm:D}; for two players the nonexistence of a perfect bit in this range is \cite[Theorem~3]{FPR}. For $(2,1;5)$ we get $\pcap=1$ and $\wcap=2$.
+
+It remains to show that $\pcap=\wcap$ for every signature with at least two players, nonempty hands and a deck of $d\le4$ cards. Up to the order of the players there are eleven such signatures.
+\begin{itemize}
+\item $(1,1;2)$, $(2,1;3)$, $(2,2;4)$ and $(3,1;4)$: two players hold the whole deck, and both capacities are $2$, $3$, $6$ and $4$ by \eqref{eq:whole}.
+\item $(1,1;3)$ and $(1,1;4)$: both capacities are $1$, as $\wcap=1$ by Theorem~\ref{thm:A}.
+\item $(2,1;4)$: both capacities are $2$, by Theorem~\ref{thm:A} and Theorem~\ref{thm:D}; that $\pcap(2,1;4)=2$ is \cite[Corollary~7.3]{FW96}.
+\item $(1,1,1;3)$, $(1,1,1;4)$ and $(1,1,1,1;4)$: both capacities are $1$ by Theorem~\ref{thm:ones}.
+\item $(2,1,1;4)$: here $\wcap\le2$ by the computation described in Section~\ref{sec:comp}, and there is a perfect bit by \cite[Theorem~2.1]{FW91}. So both capacities are $2$.\qedhere
+\end{itemize}
+\end{proof}
+
+For every $a\ge2$ the signature $(a,1;2a+1)$ has perfect capacity $1$ and weak capacity $a$. So neither the difference nor the quotient of the two capacities is bounded, even if Bob holds a single card. In a deck of $5$ cards the capacities also differ for $(3,1;5)$, where they are $2$ and $3$, and for $(2,2;5)$, where $\pcap\le3$ and $\wcap=4$; see Table~\ref{tab:two}.
+
+\begin{remark}[The protocol of Beaver, Haber and Winkler]
+In the ``two sheriffs problem'' of \cite{BHW} two sheriffs have reduced the same list of suspects to $p$ and $q$ suspects, their lists have a common element, and they want to isolate a secret by a conversation in public. For $q=1$ this is a deal of cards: the suspects are the cards, the single suspect of the second sheriff is Bob's card, and the suspects that the first sheriff has excluded are Alice's hand. For every $r\ge2$, a protocol is described in \cite[Section~5]{BHW} for $r^2$ suspects, $q=1$ and $p=(r-1)^2+1$. Here Alice holds $r^2-p=2r-2$ cards. So this protocol creates a weak bit for the signature $(2r-2,1;r^2)$. For $r\ge3$ we have $r^2>2(2r-2)$, so $\pcap(2r-2,1;r^2)=1$ by \cite[Theorem~7.2]{FW96}. The first of these signatures is $(4,1;9)$. In this sense a counterexample to the conjecture is implicit in \cite{BHW}, a paper that \cite{FW96} cites as a preprint of 1993. Fischer and Wright note in \cite[Section~1.2]{FW96} that sharing a secret in the sense of \cite{BHW} is equivalent to a weak key with two values. The two sheriffs problem has been taken up from a cryptographic point of view by Sugimoto, Nakai, Watanabe and Iwamoto \cite{SNWI}.
+\end{remark}
+
+\section{Proof of the stability theorem}\label{sec:pairs}
+
+In this section $a,b\ge1$, $s=a+b$, $m=\min(a,b)$ and $C=\binom{a+b}a$. A \emph{system} is a set-pair system of type $(a,b)$, and $N$ is the number of its pairs. We write $X\setminus x$ for $X\setminus\{x\}$, and $[r]$ for $\{1,\dots,r\}$.
+
+\subsection{The bound is attained}\label{sub:attained}
+
+Let $(a,b)\ne(1,1)$. By exchanging the roles of the sets $A_i$ and $B_i$ we may assume $b\le a$, so $a\ge2$. Let $S$ be a set of $s$ points, $P$ an $(a-1)$-subset of $S$, $x'$ a point outside $S$, and $B_0$ a $b$-subset of $S\setminus P$, which has $b+1$ points. Take the pair $(P\cup\{x'\},B_0)$ and all pairs $(T,S\setminus T)$, where $T$ is an $a$-subset of $S$ that does not contain $P$. As $b+1$ of the $a$-subsets of $S$ contain $P$, these are $1+C-(b+1)=C-b$ pairs. They form a system. Indeed, $T$ meets $B_0$, since otherwise $T=S\setminus B_0$, which contains $P$; and $P\cup\{x'\}$ meets $S\setminus T$, since $P$ is not contained in $T$. As $C\ge s\ge b+2$, there are at least two pairs, and only the first union contains $x'$. So the unions are not all equal. Figure~\ref{fig:systems} shows this system for $a=b=2$.
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[scale=1.1,every node/.style={font=\small}]
+\begin{scope}
+\foreach \i in {0,...,4}{\coordinate (v\i) at (90+72*\i:1.5);}
+\foreach \i/\j in {0/1,1/2,2/3,3/4,4/0}{\draw (v\i)--(v\j);}
+\foreach \i/\j in {0/2,1/3,2/4,3/0,4/1}{\draw[dashed] (v\i)--(v\j);}
+\draw[line width=2pt] (v0)--(v1);
+\draw[dashed,line width=2pt] (v2)--(v4);
+\foreach \i in {0,...,4}{\fill (v\i) circle (2pt); \node at (90+72*\i:1.8) {$\i$};}
+\end{scope}
+\begin{scope}[xshift=6cm,yshift=-0.2cm]
+\coordinate (q1) at (-1.3,-0.9); \coordinate (q2) at (1.3,-0.9); \coordinate (q3) at (0,0.25);
+\coordinate (p) at (0,1.65); \coordinate (xp) at (2.1,1.65);
+\draw (q1)--(q2)--(q3)--cycle;
+\draw[dashed] (p)--(q3); \draw[dashed] (p)--(q1); \draw[dashed] (p)--(q2);
+\draw[line width=2pt] (p)--(xp);
+\draw[dashed,line width=2pt] (q1) to[bend right=30] (q2);
+\foreach \v in {q1,q2,q3,p,xp}{\fill (\v) circle (2pt);}
+\node[left] at (q1) {$q_1$}; \node[right] at (q2) {$q_2$}; \node at (0,-0.08) {$q_3$}; \node[left] at (p) {$p$}; \node[right] at (xp) {$x'$};
+\end{scope}
+\end{tikzpicture}
+\caption{Two systems of type $(2,2)$. The sets $A_i$ are drawn as solid lines and the sets $B_i$ as dashed lines; one pair $(A_i,B_i)$ is drawn thick in each. Left: the pentagon system, $N=5$; the thick pair is $\{0,1\},\{2,4\}$, and the others are obtained by rotation. Right: the system of Section~\ref{sub:attained} with $S=\{p,q_1,q_2,q_3\}$, $P=\{p\}$ and $B_0=\{q_1,q_2\}$, $N=4$; the pairs are $\{p,x'\},\{q_1,q_2\}$ and the three pairs $\{q_i,q_\ell\},\{p,q_r\}$ with $\{i,\ell,r\}=\{1,2,3\}$.}\label{fig:systems}
+\end{figure}
+
+\subsection{Initial segments of the colexicographic order}
+
+Order the $c$-element sets of positive integers colexicographically: $E<E'$ if the largest element of the symmetric difference of $E$ and $E'$ lies in $E'$. For $c\ge1$ and $t\ge0$ let $f_c(t)$ be the number of those among the first $t$ sets that do not contain $1$. The \emph{shadow} of a family of $c$-sets is the family of the $(c-1)$-sets contained in its members. Let $\mu_c(e)$ be the least size of the shadow of a family of $e$ different $c$-sets, and $\mu_c(0)=0$. We use the Kruskal--Katona theorem, see for example \cite[Section~1]{Kee1}, in this form: among all families of $e$ different $c$-sets of integers $\ge2$, the first $e$ sets in the colexicographic order have the smallest shadow. So this shadow has $\mu_c(e)$ members.
+
+\begin{lemma}\label{lem:fc}
+$f_c(t)$ is the largest $e\ge0$ with $e+\mu_c(e)\le t$.
+\end{lemma}
+\begin{proof}
+Let $e=f_c(t)\ge1$, and let $\mathcal E$ be the family of those of the first $t$ sets that do not contain $1$. If $y\in E\in\mathcal E$, then $(E\setminus y)\cup\{1\}$ is smaller than $E$, so it is one of the first $t$ sets. Different members of the shadow of $\mathcal E$ give different sets with $1$. So $e+\mu_c(e)\le t$.
+
+Conversely, let $e\ge1$ and $e+\mu_c(e)\le t$. Let $\mathcal E$ be the family of the first $e$ $c$-sets of integers $\ge2$, and $E$ its last member. Let $F<E$ be a $c$-set that contains $1$, and put $R=F\setminus1$. Let $y$ be the least integer $\ge2$ that is not in $R$, and $z$ the largest element of the symmetric difference of $F$ and $E$. Then $z$ is in $E$ and not in $F$, so $z\ge2$ and $z\ge y$. If $z>y$, then $R\cup\{y\}$ and $E$ agree above $z$, and $z$ is only in $E$, so $R\cup\{y\}<E$. If $z=y$, then $R\cup\{y\}$ and $E$ agree from $y$ upwards; below $y$ the first set contains $2,\dots,y-1$, and the second set contains the same number of integers $\ge2$, so $R\cup\{y\}=E$. In both cases $R\cup\{y\}$ is in $\mathcal E$, and $R$ is in the shadow of $\mathcal E$. So at most $e+\mu_c(e)\le t$ of all $c$-sets are $\le E$. Hence all members of $\mathcal E$ are among the first $t$ sets, and $f_c(t)\ge e$.
+\end{proof}
+
+\begin{lemma}\label{lem:rules}
+\begin{itemize}
+\item[(a)] $f_1(t)=t-1$ for $t\ge1$; $f_c(t)=0$ for $t\le c$; $f_c(c+1)=1$. For $c\ge2$, $r\ge c+1$ and $\binom{r-1}c\le t\le\binom rc$ we have $f_c(t)=\binom{r-2}c+f_{c-1}\bigl(t-\binom{r-1}c\bigr)$.
+\item[(b)] $f_c(t)\le(1-c/r)\,t$ for all integers $r\ge c$ and $t\le\binom rc$.
+\item[(c)] $f_c(t)\le f_{c-1}(t)$ for $c\ge2$.
+\item[(d)] $f_b(C-t)=\binom{s-1}b-t+f_a(t)$ and $f_a(C-t)=\binom{s-1}a-t+f_b(t)$ for $0\le t\le C$.
+\end{itemize}
+\end{lemma}
+\begin{proof}
+(a) The first $\binom{r-1}c$ sets are the $c$-subsets of $[r-1]$, and $\binom{r-2}c$ of them do not contain $1$. Then come the sets with largest element $r$, in the order of their other $c-1$ elements. The first $c+1$ sets are the $c$-subsets of $[c+1]$, and only the last of them does not contain $1$.
+
+(b) The first $t$ sets are subsets of $[r]$. If such a set contains $y$ and not $1$, then replacing $y$ by $1$ gives a smaller set. So among the points of $[r]$, the point $1$ lies in the largest number of the first $t$ sets, and this number is at least the average $ct/r$.
+
+(c) By Lemma~\ref{lem:fc}, $f_{c-1}(t)+f_{c-1}(t')\le f_{c-1}(t+t')$: take two families with smallest shadows on disjoint ground sets; the shadow of their union has at most $\mu_{c-1}(e)+\mu_{c-1}(e')$ members. Now divide the first $t$ $c$-sets by their largest element $r=c,c+1,\dots$ into blocks of $t_r$ sets. Removing $r$ turns a block into the first $t_r$ $(c-1)$-sets, and as $r\ne1$, the sets without $1$ remain sets without $1$. So $f_c(t)$ is the sum of the numbers $f_{c-1}(t_r)$, and this is at most $f_{c-1}(t)$.
+
+(d) The map $E\mapsto[s]\setminus E$ from the $b$-subsets to the $a$-subsets of $[s]$ reverses the order. So the last $t$ $b$-subsets correspond to the first $t$ $a$-subsets, and those of them without $1$ correspond to the $a$-subsets with $1$; there are $t-f_a(t)$ of these. In all, $\binom{s-1}b$ of the $b$-subsets of $[s]$ do not contain $1$. This is the first equation. The second is the same with $a$ and $b$ exchanged.
+\end{proof}
+
+For $0\le t\le C$ let
+\[
+D(t)=D_{a,b}(t)=t-f_a(t)-f_b(t).
+\]
+As $\binom{s-1}a+\binom{s-1}b=C$, Lemma~\ref{lem:rules}(d) gives
+\begin{equation}\label{eq:Dsym}
+D(C-t)=D(t).
+\end{equation}
+
+\begin{lemma}\label{lem:D}
+Let $a\ge b\ge1$. Then $D(t)=t$ for $0\le t\le b$, and $D(t)\ge b$ for $b\le t\le C-b$, with these exceptions: if $a=b\ge2$, then $D(b+1)=D(C-b-1)=b-1$; if $a=b=3$, then $D(10)=2$.
+\end{lemma}
+\begin{proof}
+For $t\le b$ both $f_a(t)$ and $f_b(t)$ are $0$. By \eqref{eq:Dsym} it is enough to consider $b\le t\le C/2$.
+
+\emph{The case $a=b$.} Here $C/2=\binom{2b-1}b$. For $b=1$ only $t=1$ is left. For $b\ge2$ we have $D(b+1)=b+1-2=b-1$. For $b=2$ this is all, as $C/2=3$. Let $b\ge3$ and $b+2\le t\le C/2$, and let $r$ be the integer with $\binom{r-1}b<t\le\binom rb$; so $b+2\le r\le2b-1$. Put $t'=t-\binom{r-1}b$, so $1\le t'\le\binom{r-1}{b-1}$. By Lemma~\ref{lem:rules}(a)
+\begin{equation}\label{eq:Dr}
+D(t)=\delta_r+\psi(t'),\quad \delta_r=\binom{r-1}b-2\binom{r-2}b=\binom{r-2}{b-1}-\binom{r-2}b,\quad \psi(t')=t'-2f_{b-1}(t').
+\end{equation}
+By Lemma~\ref{lem:rules}(b), $f_{b-1}(t')\le t'(r-b)/(r-1)$. This is at most $t'/2$, as $r\le2b-1$, and less than $t'/2$ if $r\le2b-2$. So $\psi(t')\ge0$, and $\psi(t')\ge1$ if $r\le2b-2$. Further, $\delta_{b+2}=b-1$, $\delta_{b+3}=(b+1)(b-2)/2$, and $\delta_{r+1}-\delta_r=\binom{r-2}{b-2}-\binom{r-2}{b-1}\ge0$, as $r-2\le2b-3$.
+
+If $b\ge4$ and $r=b+2$, then $r\le2b-2$ and $D(t)\ge(b-1)+1=b$. If $b\ge4$ and $r\ge b+3$, then $D(t)\ge\delta_{b+3}\ge b$, as $b^2-3b-2\ge0$. If $b=3$, then $r=5$, $\delta_5=2$, and $f_2(t')=0,0,1,1,2,3$ for $t'=1,\dots,6$. So $D(t)=3,4,3,4,3,2$ for $t=5,\dots,10$.
+
+\emph{The case $a>b$.} We use induction on $a$, starting from $a=b$. Let $C'=\binom{a+b-1}b$, which is the number $C$ of the type $(a-1,b)$. By Lemma~\ref{lem:rules}(c), $D_{a,b}(t)\ge D_{a-1,b}(t)$ for $0\le t\le C'$. So $D_{a,b}(t)\ge b$ for all $t$ with $b\le t\le C'-b$, except possibly, if $a=b+1$, for the exceptional $t$ of the type $(b,b)$.
+
+First we consider the $t$ with $C'-b<t\le C/2$. As $C=C'+\binom{a+b-1}{b-1}$, we have $C'-C/2=\binom{a+b-1}{b-1}(a-b)/(2b)$. So there are no such $t$ if $\binom{a+b-1}{b-1}(a-b)\ge2b^2$. This holds for $b=1$ and $a\ge3$, as $a-1\ge2$; for $b=2$ and $a\ge4$, as $(a+1)(a-2)\ge10$; for $b=3$ and $a\ge5$, as $\binom{a+2}2(a-3)\ge42$; and for $b\ge4$, as then $\binom{a+b-1}{b-1}\ge\binom{2b}{b-1}\ge\binom{2b}3=2b(2b-1)(b-1)/3\ge2b^2$. Three types are left. For $(2,1)$, $C'-b=1$ is the integer part of $C/2=3/2$. For $(4,3)$, $C'-b=17$ is the integer part of $C/2=35/2$. For $(3,2)$ we have $C'-b=4$ and $C/2=5$, and $D(5)=5-f_3(5)-f_2(5)=5-1-2=2$.
+
+Second, we consider the exceptional $t\le C/2$ of the type $(b,b)$, for $a=b+1$ and $b\ge2$. For $t=b+1$ we have $f_a(t)=0$ and $f_b(t)=1$, so $D_{a,b}(t)=b$. Let $t=C'-b-1\le C/2$. Then $\binom{2b}{b-1}/(2b)=C'-C/2\le b+1$. For $b\ge4$ this is false, as $\binom{2b}{b-1}\ge\binom{2b}3=2b(2b-1)(b-1)/3>2b(b+1)$. For $b=2$ we have $t=3=b+1$, which is done. For $b=3$ we have $t=16$, and by Lemma~\ref{lem:rules}(a) $f_4(16)=\binom54+f_3(1)=5$ and $f_3(16)=\binom43+f_2(6)=7$, so $D_{4,3}(16)=4$. Finally let $b=3$ and $t=10$. Then $f_4(10)=\binom44+f_3(5)=2$ and $f_3(10)=\binom33+f_2(6)=4$, so $D_{4,3}(10)=4$.
+\end{proof}
+
+The number $D(t)$ does not change when $a$ and $b$ are exchanged. So for both orders of $a$ and $b$ Lemma~\ref{lem:D} has this consequence.
+
+\begin{corollary}\label{cor:D}
+If $0\le t\le C$ and $D(t)\le m-1$, then one of the following holds:
+\textup{(i)}~$t\le m-1$ and $D(t)=t$;
+\textup{(ii)}~$t\ge C-m+1$ and $D(t)=C-t$;
+\textup{(iii)}~$a=b=m\ge2$, $t$ is $m+1$ or $C-m-1$, and $D(t)=m-1$;
+\textup{(iv)}~$a=b=3$, $t=10$ and $D(t)=2$.
+\end{corollary}
+
+\subsection{Exterior powers}
+
+Let $(A_i,B_i)$, $i=1,\dots,N$, be a system, $G$ the union of all its sets and $n=|G|$. Let $V=\mathbb R^s$. Give each $g\in G$ a vector $v_g\in V$ such that the coordinates of all these vectors together are algebraically independent over the rational numbers. We write $\ext^cV$ for the $c$-th exterior power of $V$, with $\ext^0V=\mathbb R$. For $T\subset G$ let $v_T\in\ext^{|T|}V$ be the wedge product of the $v_g$, $g\in T$, in a fixed order, and $v_T=1$ if $T$ is empty. Any $s$ of the vectors are linearly independent. So for $X,Y\subset G$ with $|X|+|Y|=s$
+\begin{equation}\label{eq:wedge}
+v_X\wedge v_Y\ne0\quad\text{if and only if}\quad X\cap Y=\emptyset .
+\end{equation}
+In particular $v_{A_i}\wedge v_{B_\ell}\ne0$ if and only if $i=\ell$. So the elements $v_{A_i}$ are linearly independent in $\ext^aV$, as are the elements $v_{B_i}$ in $\ext^bV$, and $N\le C$. Put $j=C-N\ge0$.
+
+Fix $x\in G$. Let $I_0$, $I_A$, $I_B$ be the sets of the indices $i$ with $x$ in neither set, with $x\in A_i$, and with $x\in B_i$, and let $N_0$, $N_A$, $N_B$ be their sizes. So $N=N_0+N_A+N_B$. We write $N_0(x)$ and so on if $x$ is not fixed. As $x\in G$, we have $N_A+N_B\ge1$. Put $P_\ell=A_\ell\setminus x$ for $\ell\in I_A$ and $Q_\ell=B_\ell\setminus x$ for $\ell\in I_B$. Let $V'=V/\langle v_x\rangle$, a space of dimension $s-1$. The kernel of the quotient map $\ext^cV\to\ext^cV'$ is $v_x\wedge\ext^{c-1}V$, and an element $\omega\in\ext^cV$ has image $0$ if and only if $v_x\wedge\omega=0$. For $\ell,i\in I_A$ the product $v_x\wedge v_{P_\ell}\wedge v_{B_i}=\pm v_{A_\ell}\wedge v_{B_i}$ is nonzero if and only if $\ell=i$. So
+\begin{equation}\label{eq:indep}
+\begin{minipage}{0.85\textwidth}
+the images of the $v_{P_\ell}$, $\ell\in I_A$, in $\ext^{a-1}V'$ are linearly independent; in the same way the images of the $v_{Q_\ell}$, $\ell\in I_B$, in $\ext^{b-1}V'$ are linearly independent.
+\end{minipage}
+\end{equation}
+Let $\rho_\alpha$ be the dimension of the span of the images of the $v_{A_i}$, $i\in I_0$, in $\ext^aV'$, and $\rho_\beta$ the dimension of the span of the images of the $v_{B_i}$, $i\in I_0$, in $\ext^bV'$.
+
+\begin{lemma}\label{lem:main}
+Let $x\in G$ and $h=C-N_0(x)=N_A+N_B+j$. Then
+\begin{itemize}
+\item[(a)] $N_A\le f_b(h)$ and $N_B\le f_a(h)$, so $D(h)\le j$;
+\item[(b)] $\rho_\alpha+\rho_\beta-N_0(x)\le j$.
+\end{itemize}
+\end{lemma}
+\begin{proof}
+(a) Let $\mathcal B$ be the span of the $v_{B_i}$, $i\in I_0$, and $\mathcal K=\{\omega\in\ext^aV:\omega\wedge\mathcal B=0\}$. As $\dim\mathcal B=N_0$ and the wedge product is a perfect pairing of $\ext^aV$ and $\ext^bV$, we have $\dim\mathcal K=h$. Let $\mathcal L$ be the span of the $v_{P_\ell}$, $\ell\in I_A$, in $\ext^{a-1}V$. For $i\in I_0$ and $\ell\in I_A$ the set $B_i$ does not contain $x$ and meets $A_\ell$, so it meets $P_\ell$, and $v_{P_\ell}\wedge v_{B_i}=0$. So $V\wedge\mathcal L\subset\mathcal K$. Let $\mathcal L'$ be the image of $\mathcal L$ in $\ext^{a-1}V'$; by \eqref{eq:indep}, $\dim\mathcal L'=N_A$. The quotient map sends $V\wedge\mathcal L$ onto $V'\wedge\mathcal L'$ and $v_x\wedge\mathcal L$ to $0$, and $\dim(v_x\wedge\mathcal L)=N_A$, again by \eqref{eq:indep}. So
+\begin{equation}\label{eq:dim}
+h\ge\dim(V\wedge\mathcal L)\ge N_A+\dim(V'\wedge\mathcal L').
+\end{equation}
+
+Let $e_1,\dots,e_{s-1}$ be a basis of $V'$, and let $e_T$, $T\subset[s-1]$, be the corresponding monomials. For $\omega\ne0$ in $\ext^cV'$ call the monomial $e_T$ that occurs in $\omega$ and has the largest $T$ in the colexicographic order the \emph{leading monomial} of $\omega$. Adding to both of two sets $T$ and $T'$ an element outside $T\cup T'$ does not change their order. So if $e_T$ is the leading monomial of $\omega$ and $y\notin T$, then the leading monomial of $e_y\wedge\omega$ is $e_{T\cup\{y\}}$. The leading monomials of the elements of $\mathcal L'$ belong to a family of $N_A$ different $(a-1)$-subsets $T$ of $[s-1]$, and all sets $T\cup\{y\}$ with $y\in[s-1]\setminus T$ belong to leading monomials of elements of $V'\wedge\mathcal L'$. The complements in $[s-1]$ of the sets $T$ are $N_A$ different $b$-sets, and the complements of the sets $T\cup\{y\}$ form their shadow. So $\dim(V'\wedge\mathcal L')\ge\mu_b(N_A)$, and by \eqref{eq:dim} $N_A+\mu_b(N_A)\le h$. By Lemma~\ref{lem:fc}, $N_A\le f_b(h)$. In the same way $N_B\le f_a(h)$. So $D(h)=h-f_a(h)-f_b(h)\le h-N_A-N_B=j$.
+
+(b) Let $\ell\in I_A$ and $i\in I_0$. As in (a), $v_{P_\ell}\wedge v_{B_i}=0$. The spaces $\ext^{a-1}V'$ and $\ext^bV'$ are dual to each other by the wedge product into $\ext^{s-1}V'$. So the $N_A$ independent images of the $v_{P_\ell}$ lie in the annihilator of a space of dimension $\rho_\beta$, and $N_A\le\binom{s-1}{a-1}-\rho_\beta$. In the same way $N_B\le\binom{s-1}{b-1}-\rho_\alpha$. As $\binom{s-1}{a-1}+\binom{s-1}{b-1}=C$, adding the two inequalities gives $N-N_0\le C-\rho_\alpha-\rho_\beta$.
+\end{proof}
+
+\begin{lemma}\label{lem:two}
+For no $x\in G$ do we have
+\begin{itemize}
+\item[(a)] $a=b=m\ge2$, $j=m-1$ and $h=m+1$; or
+\item[(b)] $a=b=3$, $j=2$ and $h=10$.
+\end{itemize}
+\end{lemma}
+\begin{proof}
+Let $\mathcal B$, $\mathcal K$, $\mathcal L$ be as in the proof of Lemma~\ref{lem:main}, and let $\mathcal A$, $\mathcal K_2$, $\mathcal L_2$ be the same spaces with the roles of the $A_i$ and the $B_i$ exchanged: $\mathcal A$ is the span of the $v_{A_i}$, $i\in I_0$, $\mathcal K_2=\{\omega\in\ext^bV:\omega\wedge\mathcal A=0\}$, and $\mathcal L_2$ is the span of the $v_{Q_\ell}$, $\ell\in I_B$. So $V\wedge\mathcal L\subset\mathcal K$, $V\wedge\mathcal L_2\subset\mathcal K_2$, and $\dim\mathcal K=\dim\mathcal K_2=h$. We claim:
+\begin{equation}\label{eq:nondeg}
+\text{no }\omega\ne0\text{ in }\mathcal K\text{ satisfies }\omega\wedge\mathcal K_2=0 .
+\end{equation}
+Such an $\omega$ would lie in $\mathcal A$, since $\mathcal A$ is the annihilator of its annihilator $\mathcal K_2$. But $\mathcal A\cap\mathcal K=0$, as $v_{A_i}\wedge v_{B_\ell}\ne0$ if and only if $i=\ell$.
+
+(a) By Lemma~\ref{lem:main}(a) and $f_m(m+1)=1$, $N_A$ and $N_B$ are at most $1$. Their sum is $h-j=2$, so both are $1$. Let $P$ and $Q$ be the only sets $P_\ell$ and $Q_\ell$; they have $m-1\ge1$ points. The space $V\wedge v_P$ has dimension $s-(m-1)=m+1=h$, so $\mathcal K=V\wedge v_P$, and in the same way $\mathcal K_2=V\wedge v_Q$. If $P\cap Q\ne\emptyset$, then $\mathcal K\wedge\mathcal K_2=0$, against \eqref{eq:nondeg}. If $P\cap Q=\emptyset$, let $q\in Q$. Then $v_q\wedge v_P$ is a nonzero element of $\mathcal K$, and its product with every element of $V\wedge v_Q$ is $0$, against \eqref{eq:nondeg}.
+
+(b) By Lemma~\ref{lem:main}(a) and $f_3(10)=4$, $N_A$ and $N_B$ are at most $4$. Their sum is $h-j=8$, so both are $4$. The sets $P_\ell$ are four different $2$-sets, that is, the edges of a graph, and $\dim(V\wedge\mathcal L)\le10$.
+
+We show that the four edges have a common point. Four edges that pairwise meet have one, so suppose that two of the edges are disjoint. The dimension of $V\wedge\mathcal L$ is the rank of a matrix whose entries are polynomials in the coordinates of the vectors. As these are algebraically independent, the dimension is at least the dimension for any other choice of the vectors. Suppose first that the graph has at most $6$ vertices. Replace the vectors of the vertices by different vectors of a basis of $V$. Then the dimension is the number of $3$-sets of basis vectors that contain an edge. There are $8$ such sets that contain one of the two disjoint edges. The third edge lies in $4$ sets of three basis vectors, and at most one of them contains the first and at most one the second edge. The fourth edge lies in $4$ such sets, and at most $3$ of them contain an earlier edge. So the dimension is at least $8+2+1=11$. If the graph has at least $7$ vertices, then it has at least $7-4=3$ components, so it has three disjoint edges. Replacing the vectors of their ends by different vectors of a basis we get a dimension of at least $3\cdot4=12$. Both contradict $\dim(V\wedge\mathcal L)\le10$.
+
+So $P_\ell=\{y,z_\ell\}$ with four different points $z_\ell$. The images of the four vectors $v_{z_\ell}$ span a hyperplane $\mathcal H$ of the $5$-dimensional space $V/\langle v_y\rangle$, and $\mathcal H\wedge(V/\langle v_y\rangle)=\ext^2(V/\langle v_y\rangle)$, which has dimension $10$. So $V\wedge\mathcal L=v_y\wedge\ext^2V$ has dimension $10=h$, and $\mathcal K=v_y\wedge\ext^2V$. In the same way $\mathcal K_2=v_{y'}\wedge\ext^2V$ for a point $y'$. If $y=y'$, then $\mathcal K\wedge\mathcal K_2=0$. If $y\ne y'$, take $u\in V$ outside the span of $v_y$ and $v_{y'}$. Then $v_y\wedge v_{y'}\wedge u$ is a nonzero element of $\mathcal K$, and its product with every element of $\mathcal K_2$ is $0$. Both contradict \eqref{eq:nondeg}.
+\end{proof}
+
+\begin{lemma}\label{lem:N0}
+Let $j\le m-1$ and $x\in G$. Then $N_0(x)\le j$, or $a=b=m\ge3$, $j=m-1$ and $N_0(x)=m+1$.
+\end{lemma}
+\begin{proof}
+We have $h=N_A+N_B+j\ge j+1$ and, by Lemma~\ref{lem:main}(a), $D(h)\le j\le m-1$. So one of the cases of Corollary~\ref{cor:D} holds for $t=h$. In case (i) $D(h)=h>j$, which is impossible. In case (ii) $N_0(x)=C-h=D(h)\le j$. In case (iii) $m-1=D(h)\le j$, so $j=m-1$. Here $h=m+1$ is impossible by Lemma~\ref{lem:two}(a), and $h=C-m-1$ means that $N_0(x)=m+1$. For $m=2$ we have $C-m-1=3=m+1$, which is excluded. In case (iv) $2=D(h)\le j$, so $j=2$, which is impossible by Lemma~\ref{lem:two}(b).
+\end{proof}
+
+\begin{lemma}\label{lem:seven}
+Let $a=b=3$, $n=7$, and let $x\in G$ with $N_0(x)=4$. Then $j\ge3$.
+\end{lemma}
+\begin{proof}
+Let $I_0=\{1,2,3,4\}$ and $S=G\setminus x$. As $|S|=6$, we have $B_i=S\setminus A_i$ for $i\le4$. Suppose that the images of $v_{B_1},\dots,v_{B_4}$ in $\ext^3V'$ are linearly dependent, that is,
+\begin{equation}\label{eq:rel}
+\sum_{\ell=1}^4\lambda_\ell\,v_x\wedge v_{B_\ell}=0
+\end{equation}
+with not all $\lambda_\ell$ zero. Let $\lambda_i\ne0$. For a $2$-subset $E$ of $A_i$ the product $v_x\wedge v_E\wedge v_{B_\ell}$ is $0$ if $E$ meets $B_\ell$, and nonzero otherwise. The set $E$ does not meet $B_i$. So, multiplying \eqref{eq:rel} by $v_E$, we see that no $2$-subset $E$ of $A_i$ meets all three sets $B_\ell$ with $\ell\ne i$. Each of these three sets meets $A_i$. If a point of $A_i$ were in two of them, then this point and a point of $A_i$ in the third would lie in a set $E$ that meets all three. So the sets $A_i\cap B_\ell$, $\ell\ne i$, are disjoint, and as $|A_i|=3$, each of them is a single point. So each point of $A_i$ lies in exactly one of the sets $B_1,\dots,B_4$, hence in exactly three of the sets $A_1,\dots,A_4$. For $\ell\ne i$ let $E$ consist of the two points of $A_i$ outside $B_\ell$. Then $E$ meets the other two of the three sets, and \eqref{eq:rel} multiplied by $v_E$ has exactly two terms, which are $\lambda_i\,v_x\wedge v_E\wedge v_{B_i}$ and $\lambda_\ell\,v_x\wedge v_E\wedge v_{B_\ell}$ up to a common sign, with nonzero products. So $\lambda_\ell\ne0$.
+
+Hence all coefficients of every nontrivial relation \eqref{eq:rel} are nonzero. So the relations form a space of dimension $1$, $\rho_\beta=3$, and every point of $A_1\cup\dots\cup A_4$ lies in exactly three of the sets $A_1,\dots,A_4$. So this union has $12/3=4$ points, and the other two points of $S$ lie in all four sets $B_1,\dots,B_4$.
+
+In the same way, if the images of $v_{A_1},\dots,v_{A_4}$ are linearly dependent, then $\rho_\alpha=3$ and every point of $B_1\cup\dots\cup B_4$ lies in exactly three of the sets $B_1,\dots,B_4$. So the two families are not both dependent, $\rho_\alpha+\rho_\beta\ge7$, and Lemma~\ref{lem:main}(b) gives $j\ge7-4=3$.
+\end{proof}
+
+\subsection{Proof of Theorem~\ref{thm:B}}
+
+Sharpness is shown in Section~\ref{sub:attained}. Let the sets $A_i\cup B_i$ be not all equal; so $n\ge s+1$. Suppose that $N>C-m$, that is, $j\le m-1$. Each index $i$ is counted in $N_0(x)$ for the $n-s$ points $x\in G$ outside $A_i\cup B_i$, so
+\begin{equation}\label{eq:count}
+\sum_{x\in G}N_0(x)=(n-s)N .
+\end{equation}
+If $N_0(x)\le j$ for all $x$, then $N\le nj/(n-s)\le(s+1)j$, and
+\begin{equation}\label{eq:C}
+C=N+j\le(s+2)j\le(s+2)(m-1).
+\end{equation}
+
+\emph{The cases $m=1$ and $a\ne b$.} By Lemma~\ref{lem:N0}, \eqref{eq:C} holds. For $m=1$ it says $C\le0$. For $a\ne b$ and $m\ge2$ we have $s\ge2m+1$ and $C\ge\binom s2\ge sm>(s+2)(m-1)$. So \eqref{eq:C} is false in both cases.
+
+\emph{The case $a=b=m\ge4$.} By Lemma~\ref{lem:N0} all $N_0(x)$ are at most $m+1$. So $N\le(2m+1)(m+1)$ and $C=N+j\le2m^2+4m$. This is false for $m=4$, as $70>48$. From $m$ to $m+1$ the left side grows by the factor $2(2m+1)/(m+1)>3$, and the right side by the factor $(m+1)(m+3)/(m(m+2))<2$. So it is false for all $m\ge4$.
+
+\emph{The case $a=b=3$.} Here $C=20$ and $j\le2$. If $j\le1$, then \eqref{eq:C} holds by Lemma~\ref{lem:N0} and says $20\le8$. So $j=2$ and $N=18$, and every $N_0(x)$ is at most $2$ or equal to $4$. By \eqref{eq:count}, $18(n-6)\le4n$, so $n=7$. The sum in \eqref{eq:count} is $18>7\cdot2$, so some $N_0(x)$ is $4$, and Lemma~\ref{lem:seven} gives $j\ge3$, a contradiction.
+
+\emph{The case $a=b=2$.} Here $C=6$, $j\le1$, and $N_0(x)\le j$ for all $x$ by Lemma~\ref{lem:N0}. For $j=0$, \eqref{eq:C} says $6\le0$. So $j=1$ and $N=5$. By \eqref{eq:count}, $5(n-4)\le n$, so $n=5$, the sum in \eqref{eq:count} is $5$, and $N_0(x)=1$ for every $x$. So $h=5$ for every $x$, and by Lemma~\ref{lem:main}(a) $N_A(x)$ and $N_B(x)$ are at most $f_2(5)=2$. Their sum is $h-j=4$, so $N_A(x)=2$. The sets $A_i$ are different, because $A_i\cap B_\ell\ne\emptyset=A_\ell\cap B_\ell$ for $i\ne\ell$. So they are the five edges of a graph on five points in which every point has degree $2$, that is, of a pentagon, and we can name the points such that $A_i=\{i,i+1\}$ modulo $5$. The set $B_i$ contains neither $i$ nor $i+1$, and it meets $\{i+1,i+2\}$ and $\{i-1,i\}$, so $B_i=\{i+2,i+4\}$. This is the pentagon system. It is a system, as $\{i+2,i+4\}$ meets the four edges of the pentagon other than $\{i,i+1\}$. \qed
+
+\section{Equality, the skew version, and extremal systems}\label{sec:equality}
+
+If $N=\binom{a+b}a$, then Theorem~\ref{thm:B} says that all unions $A_i\cup B_i$ are equal. This equality case is classical \cite{SW}. It has a short proof without algebra, by random orders; the count in its first paragraph is due to Katona, see \cite[Section~4]{SW}. We include it because for $\min(a,b)=1$ it already gives the upper bound in Theorem~\ref{thm:B}, which is $\binom{a+b}a-1$ in this case.
+
+\begin{proposition}\label{prop:equality}
+Let $(A_i,B_i)$, $i=1,\dots,N$, be a set-pair system of type $(a,b)$. Then $N\le\binom{a+b}a$, and if equality holds, then the system is the full system on a set of $a+b$ points.
+\end{proposition}
+\begin{proof}
+Let $G$ be the union of all sets. Say that an index $i$ \emph{occurs} in a linear order of $G$ if all points of $A_i$ come before all points of $B_i$. Two different indices $i$, $\ell$ do not occur in the same order: say the last point of $A_i$ is not after the last point of $A_\ell$; then all points of $A_i$ come before all points of $B_\ell$, but $A_i$ meets $B_\ell$. In a random order each index occurs with probability $1/\binom{a+b}a$. So $N\le\binom{a+b}a$, and if equality holds, then in every order exactly one index occurs.
+
+Let equality hold. Fix $i$, let $p\in A_i$ and $q\in B_i$, and put $T=(A_i\setminus p)\cup\{q\}$ and $T'=(B_i\setminus q)\cup\{p\}$. Take an order that lists first the points of $A_i\setminus p$, then $q$, then $p$, then the points of $B_i\setminus q$, and then all other points of $G$. Some index $\ell$ occurs in this order, and $\ell\ne i$. If $q$ and $p$ are exchanged, then $i$ occurs, so $\ell$ does not occur any more. As only the order of $q$ and $p$ has changed, $q\in A_\ell$ and $p\in B_\ell$. So all points of $A_\ell$ come before $p$, and $A_\ell=T$. If the other points of $G$ are put at the beginning of the order and not at the end, we get in the same way an index $\ell'$ with $B_{\ell'}=T'$. As $T$ and $T'$ are disjoint, $\ell=\ell'$. So together with $(A_i,B_i)$ also $(T,T')$ is a pair of the system. Such exchanges lead from $A_i$ to every $a$-subset of $S=A_i\cup B_i$. So the system contains all $\binom{a+b}a$ pairs of the full system on $S$, and it has no other pairs.
+\end{proof}
+
+\begin{remark}[The skew version]\label{rem:skew}
+Suppose that $A_i\cap B_\ell\ne\emptyset$ is required only for $i<\ell$, and $A_i\cap B_i=\emptyset$ for all $i$. Then $N\le\binom{a+b}a$ is still true (Frankl, see \cite[Section~4]{SW}, where it is also noted that the extremal systems are not unique), since the matrix of the products $v_{A_i}\wedge v_{B_\ell}$ of Section~\ref{sec:pairs} is triangular with nonzero entries on the diagonal. But there is no stability. Take all pairs of the full system on a set of $a+b$ points in any order, and replace the set $A_N$ of the last pair by $a$ new points. The only condition that involves $A_N$ is $A_N\cap B_N=\emptyset$. So $N=\binom{a+b}a$, and the unions are not all equal, for all $a,b\ge1$.
+\end{remark}
+
+\begin{remark}[Extremal systems]\label{rem:extremal}
+The systems with unequal unions that attain the bound of Theorem~\ref{thm:B} are in general not unique. For $b=1$ and $a\ge2$ they can be listed. Here $N=a$, $B_i=\{q_i\}$ with different points $q_i$, and $A_i$ consists of the $a-1$ points $q_\ell$, $\ell\ne i$, and one more point $p_i$ outside $\{q_1,\dots,q_a\}$. Every choice of the points $p_i$ gives a system, and its unions are all equal if and only if all $p_i$ are equal. So up to isomorphism there is one such system for each partition of the number $a$ into at least two parts. A computer enumeration over all ground sets, described in Section~\ref{sec:comp}, gives up to isomorphism two such systems for $(a,b)=(3,2)$, where $N=8$, both on $6$ points, and one for $(4,2)$, where $N=13$, on $7$ points.
+\end{remark}
+
+\section{The perfect capacity for two players}\label{sec:perfect}
+
+\begin{proof}[Proof of Theorem~\ref{thm:D}]
+\emph{Upper bound.} This is \cite[Theorem~7.2]{FW96} for two players: $\pcap(a,b;d)$ is at most the integer part of the reciprocal of the probability that a random $a$-set and an independent random $b$-set of cards are disjoint, and this probability is $\binom{d-a}b/\binom db$.
+
+\emph{Lower bound.} Let $\Phi_0$ be a family of $N=\pi(d,d-a,b)$ sets of $d-a$ cards, called blocks, no two of which have $b$ common cards. Alice holds the hand $A$; let $\overline A$ be the set of the $d-a$ cards that she does not hold. She chooses at random, with equal probabilities, first a block $F\in\Phi_0$ and then a permutation $\sigma$ of the deck with $\sigma(F)=\overline A$, and she announces $\sigma$. So she announces a list of $N$ sets $\sigma(F')$, $F'\in\Phi_0$, one of which is $\overline A$. The key is $F$.
+
+Bob's hand has $b$ cards and is contained in $\overline A=\sigma(F)$. No other set of the list contains it, since two of these sets do not have $b$ common cards. So Bob knows $F$. For each block $F$ the set $\overline A$ is a uniformly random set of $d-a$ cards, so $\sigma$ is a uniformly random permutation of the deck. So $\sigma$ is independent of $F$. Hence the key is uniform on $N$ values, given the conversation, and it is perfect. This proves $\pcap(a,b;d)\ge\pi(d,d-a,b)$. If Bob makes the announcement, we get $\pcap(a,b;d)\ge\pi(d,d-b,a)$.
+
+\emph{Exact cases.} For $b=1$ the blocks are pairwise disjoint sets of $d-a$ cards, so $\pi(d,d-a,1)=\lfloor d/(d-a)\rfloor$, which is also the upper bound. A Steiner system $S(b,d-a,d)$ has $\binom db/\binom{d-a}b$ blocks, and no two of them have $b$ common points. So its blocks attain the upper bound.
+\end{proof}
+
+By a theorem of Keevash \cite{Kee2}, for fixed $b<p$ and all sufficiently large $d$ a Steiner system $S(b,p,d)$ exists whenever $\binom{p-i}{b-i}$ divides $\binom{d-i}{b-i}$ for all $0\le i<b$. So for these $d$ the capacity $\pcap(d-p,b;d)=\binom db/\binom pb$ is known. For $b=2$ and $p=3$, where Alice lacks only three cards and Bob holds two of them, the Steiner triple systems of Kirkman give $\pcap(d-3,2;d)=d(d-1)/6$ for all $d\ge7$ with $d\equiv1$ or $3$ modulo $6$.
+
+In general the lower bound of Theorem~\ref{thm:D} is not sharp. For $(2,2;6)$ any two sets of four cards out of six have two common cards, so $\pi(6,4,2)=1$, while there is a perfect bit by \cite[Theorem~1]{FPR}. So $\pcap(2,2;6)=2$, by the upper bound $\lfloor15/6\rfloor$. Table~\ref{tab:two} lists both capacities for some small signatures.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{c|ccccccc}
+signature&$(2,1;5)$&$(3,1;5)$&$(2,2;5)$&$(2,2;6)$&$(3,2;6)$&$(4,2;7)$&$(4,3;8)$\\\hline
+$\wcap$&$2$&$3$&$4$&$4$&$8$&$13$&$32$\\
+$\pcap$&$1$&$2$&$2$ or $3$&$2$&$4$ or $5$&$7$&$14$
+\end{tabular}
+\caption{Weak and perfect capacities for two players. The entries for $(2,2;5)$ and $(3,2;6)$ in the second row are the bounds of Theorem~\ref{thm:D}, with $\pi(5,3,2)=2$ and $\pi(6,3,2)=4$.}\label{tab:two}
+\end{table}
+
+The announcement in the proof is the known one for the Russian cards problem, where Alice announces a set of possible hands and Bob finds hers with the help of his own cards. The condition there is that two of the announced hands have fewer than $a-(d-a-b)$ common cards \cite[Lemma~1]{AAADH}. This is the condition that their complements have fewer than $b$ common cards. In the Russian cards problem the eavesdropper sees the remaining $d-a-b$ cards. Our key is meant only for an Eve who does not see them: she could rule out all sets of the list that do not contain these cards, and for $b=1$ and $d\ge a+2$ she would know the key.
+
+\section{Three and more players}\label{sec:more}
+
+\subsection{Hands of one card}
+
+\begin{theorem}\label{thm:ones}
+Let $k\ge2$ and $d\ge k$. For $k$ players with one card each, $\wcap(1,\dots,1;d)=1$, except that $\wcap(1,1;2)=2$.
+\end{theorem}
+
+For perfect keys, and an Eve who sees the remaining cards, this was announced in \cite[Theorem~4.3]{FW91}. The case $d=k\ge3$ is \cite[Theorem~6.5]{FW96}, with another proof in \cite[Theorem~6.1]{BHW}.
+
+\begin{proof}
+The value for $(1,1;2)$ is \eqref{eq:whole}. We identify a hand with its card. So in a box each $X_i$ is a set of cards, and a deal is a $k$-tuple of different cards. Call a box \emph{cyclic} if, up to the names of the cards and the order of the players, $X_i=\{i,i+1\}$ for $i<k$ and $X_k=\{k,1\}$, where $1,\dots,k$ are different cards. We show that every box in $\mathcal F_2$ that contains a deal is cyclic. For $1\le c\le k$ let $\delta^c=(1,\dots,c-1,c+1,\dots,k,c)$. In this deal player $k$ has the card $c$, and every player $i<k$ has $i$ or $i+1$.
+
+\emph{Leaves.} Let a box have two deals $\delta=(\delta_1,\dots,\delta_k)$ and $\varepsilon=(\varepsilon_1,\dots,\varepsilon_k)$ in different components. Then $\delta_i\ne\varepsilon_i$ for all $i$. Say that player $j$ \emph{precedes} player $i$ if $\varepsilon_j=\delta_i$. Every player is preceded by at most one player and precedes at most one. Let $I$ be a nonempty set of players that contains every player who precedes a member of $I$. Then the cards $\delta_i$, $i\in I$, and $\varepsilon_j$, $j\notin I$, are different, so they form a deal of the box. If $I$ did not contain all players, this deal would be adjacent to $\delta$ and to $\varepsilon$, a contradiction. So $I$ is the set of all players. It follows that every player is preceded by some player, since otherwise this player alone would form such a set $I$ and $k\ge2$, and that going back from one player to the preceding one again and again we meet all players. So the players form one cycle, and we can name players and cards such that $\delta=(1,\dots,k)=\delta^k$ and $\varepsilon=(2,\dots,k,1)=\delta^1$.
+
+Suppose that some $X_i$ contains a further card $c$. By the symmetry of the cycle we may take $i=k$, so $c\ne k$ and $c\ne1$. If $c$ is not one of the cards $1,\dots,k$, then $(1,\dots,k-1,c)$ and $(2,\dots,k,c)$ are deals of the box. They are adjacent to each other, the first is adjacent to $\delta$, and the second to $\varepsilon$. If $2\le c\le k-1$, then $\delta^c$ is a deal of the box that shares the card of player $1$ with $\delta$ and the card of player $k-1$ with $\varepsilon$. In both cases $\delta$ and $\varepsilon$ would be in the same component. So every $2$-leaf is cyclic.
+
+\emph{Unions.} By the symmetry of cyclic boxes it is enough to treat the coordinate $k$. Let $X_k$ be the union of sets $X_k^1,\dots,X_k^r$, with $X_1,\dots,X_{k-1}$ fixed, such that each of the boxes $X_1\times\dots\times X_{k-1}\times X_k^\nu$ is cyclic or contains no deal, and at least one of them is cyclic. We can name the cards and players such that $X_i=\{i,i+1\}$ for $i<k$. In a cyclic box every card that occurs lies in exactly two of the $k$ sets, and of the cards in $X_1,\dots,X_{k-1}$ only $1$ and $k$ lie in just one of these sets. So $X_k^\nu=\{k,1\}$ for every cyclic part. If a set $X_k^\nu$ contains a card $c$, then its box contains a deal, namely $\delta^c$ if $c$ is one of the cards $1,\dots,k$, and $(1,\dots,k-1,c)$ otherwise. So a part without a deal has $X_k^\nu=\emptyset$, and the union is the cyclic box with $X_k=\{k,1\}$.
+
+So every box in $\mathcal F_2$ that contains a deal is cyclic. In the full box $|X_i|=d$ for all $i$, and in a cyclic box $|X_i|=2$. So the full box is in $\mathcal F_2$ only if $d=2$, and then $k=2$. By Proposition~\ref{prop:boxes} the weak capacity is $1$ in all other cases.
+\end{proof}
+
+\subsection{Some exact values}
+
+\begin{proposition}\label{prop:values}
+The weak capacities of the nine signatures in Table~\ref{tab:values} are as given there.
+\end{proposition}
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{c|ccc}
+hands&no card left over&$1$ card left over&$2$ cards left over\\\hline
+$(2,1,1)$&$2$&$1$&$1$\\
+$(3,1,1)$&$3$&$2$&\\
+$(2,2,1)$&$3$&$3$&\\
+$(2,1,1,1)$&$2$&$1$&
+\end{tabular}
+\caption{Weak capacities for three and four players. The deck has as many cards as the hands together, or one or two cards more.}\label{tab:values}
+\end{table}
+
+The proof is a finite computation in the family $\FN$, described in Section~\ref{sec:comp}. The table shows two differences from the case of two players. First, a hand of two cards is not enough for a weak bit when a card is left over: $\wcap(2,1,1;5)=1$. Second, one card left over may or may not lower the weak capacity: $\wcap(3,1,1;5)=3$ and $\wcap(3,1,1;6)=2$, but $\wcap(2,2,1;5)=\wcap(2,2,1;6)=3$. The proof of Theorem~\ref{thm:A} does not extend to three players, because Lemma~\ref{lem:union} fails to have a direct analogue: a hand that occurs in only one deal of each part can occur in several deals of a union in another coordinate.
+
+\section{Computations}\label{sec:comp}
+
+\paragraph{Weak capacities.} By Proposition~\ref{prop:boxes}, $\wcap\ge N$ if and only if the full box is in $\FN$. For a small signature this can be decided by going once through all boxes in an order in which every box comes after all boxes contained in it. A box $X_1\times\dots\times X_k$ is in $\FN$ if and only if it contains no deal, or its deals have at least $N$ components, or for some $i$ the set $X_i$ is the union of those proper subsets of $X_i$ for which the box with $X_i$ replaced by the subset is in $\FN$. For the last condition it is enough to store for each box and each $i$ the union of all such subsets. The components are found by joining the deals that share a hand. All steps are exact operations on finite sets, and no box is left out. A permutation of the deck does not change membership in $\FN$, so for one of the players, or for all players except one, the sets of hands have to be considered only up to permutations of the deck. For each entry $w$ of Table~\ref{tab:values} the computation shows that the full box is in $\mathcal F_w$, if $w\ge2$, and not in $\mathcal F_{w+1}$. The largest case, $(2,2,1;6)$, has about $1.7\cdot10^8$ boxes after this reduction for all players except one, and about $3.3\cdot10^8$ after the reduction for one player. Two programs that share no code give the same values.
+
+\paragraph{Extremal systems.} For Remark~\ref{rem:extremal} all systems of a given type whose unions are not all equal are listed up to isomorphism, that is, up to the names of the points and the order of the pairs. The list starts with all systems of two pairs with different unions, and pairs are added one at a time, where a new pair may contain any number of new points. This is complete, because in a system with unequal unions we can order the pairs such that the first two have different unions, and every part of a system is a system. There is no bound on the ground set. The process stops when no pair can be added. The largest numbers of pairs are $5$, $8$ and $13$ for the types $(2,2)$, $(3,2)$ and $(4,2)$, in agreement with Theorem~\ref{thm:B}, and the numbers of systems with these numbers of pairs are $1$, $2$ and $1$. Two programs that share no code give the same numbers.
+
+\paragraph{Verification.} The supplementary programs decide the entries of Table~\ref{tab:values} and the numbers in Remark~\ref{rem:extremal}. They also confirm some results that are proved here by hand: the capacities in Theorem~\ref{thm:A} for $(2,2;5)$, $(2,2;6)$, $(3,1;6)$ and $(3,2;6)$, the protocols of Sections~\ref{sec:weak} and~\ref{sec:perfect} for small signatures, the values in Lemma~\ref{lem:D} for $a+b\le15$, the entries of Table~\ref{tab:two} as far as they follow from Theorems~\ref{thm:A} and~\ref{thm:D}, and the numbers in Example~\ref{ex:215}.
+
+\paragraph{Formalization.} The following statements are formalized in Lean~4 with the library Mathlib, in terms of the family $\FN$: Lemma~\ref{lem:union}; the lower bound in Theorem~\ref{thm:A}, for all $a,b$ and $d$; the value for $d=a+b$; the upper bound for $\min(a,b)=1$; and the upper bound for all $a,b$ with the first part of Theorem~\ref{thm:B} as a hypothesis. So for $\min(a,b)=1$, and in particular for $(2,1;5)$, the determination of the largest $N$ for which the full box is in $\FN$ is formalized without a hypothesis. The system of Section~\ref{sub:attained}, Proposition~\ref{prop:equality} with Bollob\'as' inequality, and Remark~\ref{rem:skew} are formalized as well. The proof of the first part of Theorem~\ref{thm:B} for $\min(a,b)\ge2$, Proposition~\ref{prop:boxes} and the results on perfect keys are not formalized.
+
+\section{Open questions}\label{sec:open}
+
+\begin{question}
+For which signatures with three or more players is there a weak bit? By Theorem~\ref{thm:A} and \eqref{eq:whole}, for two players only $(1,1;d)$ with $d\ge3$ has weak capacity $1$. For three players even the family $(2,1,1;d)$ is open: $\wcap(2,1,1;d)=1$ for $d=5$ and $d=6$. Is this true for all $d\ge5$?
+\end{question}
+
+\begin{question}
+What is the perfect capacity for two players in general? The first open cases are $\pcap(2,2;5)$, which is $2$ or $3$, and $\pcap(3,2;6)$, which is $4$ or $5$. For which $(a,b;d)$ is the upper bound $\bigl\lfloor\binom db/\binom{d-a}b\bigr\rfloor$ attained?
+\end{question}
+
+\begin{question}
+What are the capacities if Eve also sees the cards that are in no hand? The upper bounds in this paper remain valid, since a key that is secret from an Eve who sees more is also secret from an Eve who sees less \cite[Proposition~3.3]{FW96}.
+\end{question}
+
+\begin{question}
+Let $(A_i,B_i)$, $i=1,\dots,t$, be a set-pair system of type $(a,b)$, represented by vectors in $V=\mathbb R^{a+b}$ as in Section~\ref{sec:pairs}, and let $v$ be a further vector whose coordinates are algebraically independent of all others. Let $\rho_\alpha$ and $\rho_\beta$ be the dimensions of the spans of the images of the $v_{A_i}$ and of the $v_{B_i}$ in the exterior powers of $V/\langle v\rangle$. Is it true that
+\[
+\rho_\alpha+\rho_\beta-t\ \ge\ \min\Bigl(t,\ \binom{a+b}a-t,\ a,\ b\Bigr)?
+\]
+By Lemma~\ref{lem:main}(b) and the count in \eqref{eq:C}, a positive answer would prove the bound of Theorem~\ref{thm:B} for $(a,b)\ne(2,2)$ without the Kruskal--Katona theorem.
+\end{question}
+
+\section*{Acknowledgements}
+Bal\'azs Pej\'o was supported by the J\'anos Bolyai Research Scholarship of the Hungarian Academy of Sciences (BO/00148/26).
+
+\section*{Declaration of generative AI use}
+Bal\'azs Pej\'o, working with Claude, found the results of this paper.
+
+\section*{Data availability statement}
+The supplementary material, available at \url{https://github.com/pidzso/cy35} in the folder \texttt{capacities}, contains the programs that decide the entries of Table~\ref{tab:values}, the programs that list the systems counted in Remark~\ref{rem:extremal} together with the extremal systems, the programs that check the protocols of Sections~\ref{sec:weak} and~\ref{sec:perfect} and the values in Lemma~\ref{lem:D}, the controls that must fail, a list of all commands with their expected outputs, and the Lean~4 formalization described in Section~\ref{sec:comp}.
+
+{\small\begin{thebibliography}{99}
+
+\bibitem{AAADH} M. H. Albert, R. E. L. Aldred, M. D. Atkinson, H. P. van Ditmarsch, C. C. Handley, Safe communication for card players by combinatorial designs for two-step protocols, \emph{Australas. J. Combin.} 33 (2005), 33--46.
+
+\bibitem{Bai1} X. Bai, The order of $\tau$-critical $r$-uniform hypergraphs, preprint, Zenodo, 2026, \url{https://doi.org/10.5281/zenodo.25522003}.
+
+\bibitem{Bai2} X. Bai, A proof of the Szemer\'edi--Petruska conjecture, preprint, Zenodo, 2026, \url{https://doi.org/10.5281/zenodo.25513378}.
+
+\bibitem{BHW} D. Beaver, S. Haber, P. Winkler, On the isolation of a common secret, in: \emph{The Mathematics of Paul Erd\H{o}s II}, Algorithms and Combinatorics, Springer, 1997, 121--135, \url{https://doi.org/10.1007/978-3-642-60406-5_12}.
+
+\bibitem{BIKL} A. Beimel, Y. Ishai, E. Kushilevitz, H. Li, Cryptography with weak privacy, in: \emph{Theory of Cryptography, TCC 2025}, Lecture Notes in Computer Science, Springer, 2026, 415--447, \url{https://doi.org/10.1007/978-3-032-12290-2_14}.
+
+\bibitem{Bol} B. Bollob\'as, On generalized graphs, \emph{Acta Math. Acad. Sci. Hungar.} 16 (1965), 447--452, \url{https://doi.org/10.1007/BF01904851}.
+
+\bibitem{FPR} M. J. Fischer, M. S. Paterson, C. Rackoff, Secret bit transmission using a random deal of cards, in: \emph{Distributed Computing and Cryptography}, DIMACS Series in Discrete Mathematics and Theoretical Computer Science 2, American Mathematical Society, 1991, 173--181, \url{https://doi.org/10.1090/dimacs/002/11}.
+
+\bibitem{FW91} M. J. Fischer, R. N. Wright, Multiparty secret key exchange using a random deal of cards, in: \emph{Advances in Cryptology -- CRYPTO '91}, Lecture Notes in Computer Science 576, Springer, 1992, 141--155, \url{https://doi.org/10.1007/3-540-46766-1_10}.
+
+\bibitem{FW96} M. J. Fischer, R. N. Wright, Bounds on secret key exchange using a random deal of cards, \emph{J. Cryptology} 9 (1996), 71--99, \url{https://doi.org/10.1007/BF00190803}.
+
+\bibitem{FGK} Z. F\"uredi, A. Gy\'arf\'as, Z. Kir\'aly, Problems and results on 1-cross-intersecting set pair systems, \emph{Combin. Probab. Comput.} 32 (2023), 691--702, \url{https://doi.org/10.1017/S0963548323000044}.
+
+\bibitem{GL} A. Gy\'arf\'as, J. Lehel, Order plus size of $\tau$-critical graphs, \emph{J. Graph Theory} 96 (2021), 85--86, \url{https://doi.org/10.1002/jgt.22603}.
+
+\bibitem{HLQX} Z. He, M. Lu, Y. Qiu, Y. Xu, Degree-restricted semi-saturation numbers of cliques and its applications, preprint, 2026, \url{https://arxiv.org/abs/2606.28727}.
+
+\bibitem{IKLLS} E. Iarovikova, A. Kupavskii, H. Liu, I. Lobatskii, Y. Shubin, Ground sets of intersecting set-pair systems and maximal intersecting families, preprint, 2026, \url{https://arxiv.org/abs/2611.36499}.
+
+\bibitem{Kee1} P. Keevash, Shadows and intersections: stability and new proofs, \emph{Adv. Math.} 218 (2008), 1685--1703, \url{https://doi.org/10.1016/j.aim.2008.03.023}.
+
+\bibitem{Kee2} P. Keevash, The existence of designs, preprint, 2014, \url{https://arxiv.org/abs/1401.3665}.
+
+\bibitem{KMN} K. Koizumi, T. Mizuki, T. Nishizeki, Necessary and sufficient numbers of cards for the transformation protocol, in: \emph{Computing and Combinatorics, COCOON 2004}, Lecture Notes in Computer Science 3106, Springer, 2004, 92--101, \url{https://doi.org/10.1007/978-3-540-27798-9_12}.
+
+\bibitem{Mau} U. M. Maurer, Secret key agreement by public discussion from common information, \emph{IEEE Trans. Inform. Theory} 39 (1993), 733--742, \url{https://doi.org/10.1109/18.256484}.
+
+\bibitem{MSN} T. Mizuki, H. Shizuya, T. Nishizeki, Dealing necessary and sufficient numbers of cards for sharing a one-bit secret key, in: \emph{Advances in Cryptology -- EUROCRYPT '99}, Lecture Notes in Computer Science 1592, Springer, 1999, 389--401, \url{https://doi.org/10.1007/3-540-48910-X_27}.
+
+\bibitem{Pbc} B. Pej\'o, Solvable and unsolvable deals in the best-card Russian cards problem, preprint, 2026, \url{https://github.com/pidzso/cy35}, folder \texttt{best-card}.
+
+\bibitem{SW} A. Scott, E. Wilmer, Combinatorics in the exterior algebra and the Bollob\'as Two Families Theorem, \emph{J. London Math. Soc.} 104 (2021), 1812--1839, \url{https://doi.org/10.1112/jlms.12484}.
+
+\bibitem{SNWI} K. Sugimoto, T. Nakai, Y. Watanabe, M. Iwamoto, The two sheriffs problem: cryptographic formalization and generalization, in: \emph{Combinatorial Optimization and Applications, COCOA 2023}, Lecture Notes in Computer Science 14461, Springer, 2024, 512--523, \url{https://doi.org/10.1007/978-3-031-49611-0_37}.
+
+\bibitem{Wri} R. N. Wright, \emph{Achieving perfect secrecy using correlated random variables}, PhD thesis, Yale University, 1994, \url{https://cs.columbia.edu/~rwright/Publications/thesis.ps}.
+
+\end{thebibliography}}
+
+\end{document}
