@@ -2,7 +2,7 @@
 
 ## Files
 
-- `BestCard.lean`: two players. Boxes, the families F and F', the states with a rest deck and a key, the solvable types of Theorems A and B, the unsolvable types with a hand of one card, the step from e to e-1.
+- `BestCard.lean`: two players. Boxes, the families F and F', the states with a rest deck and a key, the solvable types of Theorems A and B, the unsolvable types with a hand of one card, the step from e to e-1, and Theorem C (ii) under two named hypotheses for the two computations.
 - `Players.lean`: m players. Boxes, F and F', and the unsolvability with two hands of one card.
 - `gen/check_table.py`: checks the protocol of the smallest state (Table 1 of the paper, with the images of its rows) from the definitions, without Lean.
 - `gen/mutate.py`: writes copies of the Lean files with one change each; every copy must fail to compile.
@@ -54,6 +54,15 @@ m players, `Players.lean`: `IsDeal D h A` is a family of disjoint hands `A i` wi
 | `solvable_log` | Theorem B (ii), last statement | b >= l+1, a >= e+l+1 with l = ceil(log2(e+1)): (a,b,e) is solvable |
 | `exists_solvable_iff` | Theorem C (iii), first statement | b, e >= 1: some (a,b,e) is solvable if and only if b >= 2, for F and for F' |
 | `solvable_one_iff` | Theorem C (iii), second statement | (a,b,1) is solvable if and only if a, b >= 2, for F and for F' |
+| `solvable_comm`, `silentSolvable_comm` | Section 6.2, "we exchange Alice and Bob" | (a,b,e) is solvable if and only if (b,a,e) is, for F and for F' |
+| `solvable_of_le`, `silentSolvable_of_le` | Lemma 6.2, applied several times | If (a,b,e') is solvable and e <= e', then (a,b,e) is solvable; the same for F' |
+| `unsolvable_of_le` | proof of Theorem C (ii) | If the box of all hands of (a,b,e0) is not in F', then for every e >= e0 the type (a,b,e) is not solvable, neither with public nor with silent stops |
+| `unsolvable_two_two` | Theorem C (ii), the types (2,2,e) | Under the hypothesis `h222`: for e >= 2 the type (2,2,e) is not solvable, for F and for F' |
+| `unsolvable_three_two` | Theorem C (ii), the types (3,2,e) and (2,3,e) | Under the hypothesis `h322`: for e >= 2 the types (3,2,e) and (2,3,e) are not solvable, for F and for F' |
+| `unsolvable_small_of_computations` | Theorem C (ii) | Under the hypotheses `h222` and `h322`: for e >= 2 the types (2,2,e), (3,2,e) and (2,3,e) are not solvable, for F and for F' |
+| `unsolvable_small_iff` | Theorem C (ii) and Proposition 6.3 | The statement of Theorem C (ii) for F' holds if and only if the boxes of all hands of (2,2,2) and (3,2,2) are not in F'. No hypothesis |
+| `solvable_zero` | Section 7.1, the remark after Proposition 7.1 | a, b >= 1: (a,b,0) is solvable |
+| `solvable_nine_four_five` | the example after Theorem B | The type (9,4,5) |
 
 ## Players.lean
 
@@ -65,13 +74,18 @@ m players, `Players.lean`: `IsDeal D h A` is a family of disjoint hands `A i` wi
 
 ## Hypotheses that stand for unformalized steps
 
-None.
+Two, both in `BestCard.lean`, both results of the computations of Proposition 6.3. They are explicit arguments of the theorems that use them and are not proved in Lean.
+
+- `h222 : ¬ SilentSolvable 2 2 2`: the box of all hands of the type (2,2,2) is not in F'. Used by `unsolvable_two_two` and `unsolvable_small_of_computations`.
+- `h322 : ¬ SilentSolvable 3 2 2`: the box of all hands of the type (3,2,2) is not in F'. Used by `unsolvable_three_two` and `unsolvable_small_of_computations`.
+
+No other theorem has such a hypothesis. The corresponding statement for (2,3,2) is not a hypothesis; it follows from `h322` by the exchange of Alice and Bob.
 
 ## Not formalized
 
 - Proposition 2.2, the equivalence of protocols and the recursion.
 - The numbers of announcements in Theorems A and B, and Table 2 of the paper.
-- Theorem C (ii), Proposition 6.3 (the types (2,2,2) and (3,2,2)), Lemma 9.1 and Proposition 6.4, which rest on computations. Of the proof of (ii) only the step from e to e-1 is in Lean.
+- Proposition 6.3 (the types (2,2,2) and (3,2,2)), Lemma 9.1 and Proposition 6.4, which rest on computations. Theorem C (ii) is in Lean only under the two hypotheses above: the step from e to e-1, its repetition and the exchange of Alice and Bob are proved, the two computations are not.
 - Propositions 7.1 and 7.3, Theorem D, and Section 8.
 - That the definitions of `Players.lean` for m = 2 agree with those of `BestCard.lean`.
 
@@ -82,7 +96,7 @@ Lean 4.36.0, Mathlib commit fc4f59e577feb1a4956671bc04ac18aaaf8cd842. In a Lake 
     lake env lean Cards/BestCard.lean
     lake env lean Cards/Players.lean
 
-Expected: exit status 0, no error, and for every theorem listed at the end of the file the line "depends on axioms: [propext, Classical.choice, Quot.sound]" (some of them may be missing in a line, no other may occur). The words `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `implemented_by`, `extern`, `opaque` do not occur outside the `#print axioms` lines.
+Expected: exit status 0, no error, and for every theorem listed at the end of the file the line "depends on axioms: [propext, Classical.choice, Quot.sound]" (some of them may be missing in a line, no other may occur; for `goodLeaf_of_noDeal` the line is "does not depend on any axioms"). The words `sorry`, `admit`, `native_decide`, `axiom`, `unsafe`, `implemented_by`, `extern`, `opaque` do not occur outside the `#print axioms` lines.
 
 Without Lean: `python gen/check_table.py`. Mutation test: `python gen/mutate.py . OUTPUT_FOLDER PREFIX`, then compile each file it writes; each must fail.
 

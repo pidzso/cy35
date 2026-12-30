@@ -1929,6 +1929,91 @@ theorem exists_solvable_iff {b e : ℕ} (hb : 1 ≤ b) (he : 1 ≤ e) :
   obtain ⟨a, ha, h3⟩ := h2 h
   exact ⟨a, ha, h3.silent⟩
 
+/-! ## Theorem C (ii) from two computations
+
+The paper proves that the types `(2, 2, 2)` and `(3, 2, 2)` are not solvable by exact computations
+(Proposition 6.3). These two results are not proved here. They are the named hypotheses `h222` and
+`h322` of the theorems below, which carry out the rest of the proof of Theorem C (ii): the step from
+`e` to `e - 1`, applied `e - 2` times, and the exchange of Alice and Bob. -/
+
+/-- The exchange of Alice and Bob, for public stops. -/
+theorem solvable_comm {a b e : ℕ} : Solvable a b e ↔ Solvable b a e :=
+  ⟨Solvable.swap, Solvable.swap⟩
+
+/-- The exchange of Alice and Bob, for silent stops. -/
+theorem silentSolvable_comm {a b e : ℕ} : SilentSolvable a b e ↔ SilentSolvable b a e :=
+  ⟨SilentSolvable.swap, SilentSolvable.swap⟩
+
+/-- The step from `e + 1` to `e`, applied several times, for public stops. -/
+theorem solvable_of_le {a b e e' : ℕ} (he : e ≤ e') (h : Solvable a b e') : Solvable a b e := by
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le he
+  clear he
+  induction d with
+  | zero => exact h
+  | succ d ih =>
+    have h' : Solvable a b (e + d + 1) := h
+    exact ih (solvable_pred h')
+
+/-- The step from `e + 1` to `e`, applied several times, for silent stops. -/
+theorem silentSolvable_of_le {a b e e' : ℕ} (he : e ≤ e') (h : SilentSolvable a b e') :
+    SilentSolvable a b e := by
+  obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le he
+  clear he
+  induction d with
+  | zero => exact h
+  | succ d ih =>
+    have h' : SilentSolvable a b (e + d + 1) := h
+    exact ih (silentSolvable_pred h')
+
+/-- If the box of all hands of `(a, b, e₀)` is not in the family for silent stops, then for every
+`e ≥ e₀` the type `(a, b, e)` is not solvable, neither with public nor with silent stops. -/
+theorem unsolvable_of_le {a b e₀ e : ℕ} (h0 : ¬ SilentSolvable a b e₀) (he : e₀ ≤ e) :
+    ¬ SilentSolvable a b e ∧ ¬ Solvable a b e :=
+  ⟨fun h => h0 (silentSolvable_of_le he h), fun h => h0 (silentSolvable_of_le he h.silent)⟩
+
+/-- Theorem C (ii) for `(2, 2, e)`, from the computation for `(2, 2, 2)`, the hypothesis `h222`. -/
+theorem unsolvable_two_two (h222 : ¬ SilentSolvable 2 2 2) {e : ℕ} (he : 2 ≤ e) :
+    ¬ SilentSolvable 2 2 e ∧ ¬ Solvable 2 2 e :=
+  unsolvable_of_le h222 he
+
+/-- Theorem C (ii) for `(3, 2, e)` and `(2, 3, e)`, from the computation for `(3, 2, 2)`, the
+hypothesis `h322`. -/
+theorem unsolvable_three_two (h322 : ¬ SilentSolvable 3 2 2) {e : ℕ} (he : 2 ≤ e) :
+    (¬ SilentSolvable 3 2 e ∧ ¬ Solvable 3 2 e) ∧ (¬ SilentSolvable 2 3 e ∧ ¬ Solvable 2 3 e) :=
+  ⟨unsolvable_of_le h322 he,
+    unsolvable_of_le (fun h => h322 h.swap) he⟩
+
+/-- Theorem C (ii), from the two computations of Proposition 6.3: for all `e ≥ 2` the types
+`(2, 2, e)`, `(3, 2, e)` and `(2, 3, e)` are not solvable, neither with public nor with silent
+stops. -/
+theorem unsolvable_small_of_computations (h222 : ¬ SilentSolvable 2 2 2)
+    (h322 : ¬ SilentSolvable 3 2 2) {e : ℕ} (he : 2 ≤ e) :
+    (¬ Solvable 2 2 e ∧ ¬ Solvable 3 2 e ∧ ¬ Solvable 2 3 e) ∧
+      (¬ SilentSolvable 2 2 e ∧ ¬ SilentSolvable 3 2 e ∧ ¬ SilentSolvable 2 3 e) :=
+  ⟨⟨(unsolvable_two_two h222 he).2, (unsolvable_three_two h322 he).1.2,
+      (unsolvable_three_two h322 he).2.2⟩,
+    ⟨(unsolvable_two_two h222 he).1, (unsolvable_three_two h322 he).1.1,
+      (unsolvable_three_two h322 he).2.1⟩⟩
+
+/-- The two hypotheses are exactly what is needed: the statement of Theorem C (ii) for silent stops
+holds if and only if the boxes of all hands of `(2, 2, 2)` and `(3, 2, 2)` are not in the family
+for silent stops. -/
+theorem unsolvable_small_iff :
+    (∀ e, 2 ≤ e → ¬ SilentSolvable 2 2 e ∧ ¬ SilentSolvable 3 2 e ∧ ¬ SilentSolvable 2 3 e) ↔
+      ¬ SilentSolvable 2 2 2 ∧ ¬ SilentSolvable 3 2 2 :=
+  ⟨fun h => ⟨(h 2 le_rfl).1, (h 2 le_rfl).2.1⟩,
+    fun h _ he => (unsolvable_small_of_computations h.1 h.2 he).2⟩
+
+/-! ### Two remarks of the paper -/
+
+/-- If Eve holds no card, every type of two players is solvable (Section 7.1). -/
+theorem solvable_zero {a b : ℕ} (ha : 1 ≤ a) (hb : 1 ≤ b) : Solvable a b 0 :=
+  solvable_of_large_hands ha hb
+
+/-- The example after Theorem B: the type `(9, 4, 5)`, in which Eve holds more cards than Bob. -/
+theorem solvable_nine_four_five : Solvable 9 4 5 :=
+  solvable_power (μ := 2) (t := 3) (by norm_num) le_rfl (by norm_num) (by norm_num) (by norm_num)
+
 end BestCard
 
 #print axioms BestCard.goodLeaf_of_noDeal
@@ -1956,3 +2041,14 @@ end BestCard
 #print axioms BestCard.solvable_four_three_two
 #print axioms BestCard.exists_solvable_iff
 #print axioms BestCard.solvable_one_iff
+#print axioms BestCard.solvable_comm
+#print axioms BestCard.silentSolvable_comm
+#print axioms BestCard.solvable_of_le
+#print axioms BestCard.silentSolvable_of_le
+#print axioms BestCard.unsolvable_of_le
+#print axioms BestCard.unsolvable_two_two
+#print axioms BestCard.unsolvable_three_two
+#print axioms BestCard.unsolvable_small_of_computations
+#print axioms BestCard.unsolvable_small_iff
+#print axioms BestCard.solvable_zero
+#print axioms BestCard.solvable_nine_four_five

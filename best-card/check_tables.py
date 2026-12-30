@@ -48,7 +48,7 @@ def table1(tex):
     A = [H(r[0]) for r in T]; B = [H(r[1]) for r in T]  # the ends in the order of the table
     steps = {'the first step of Bob': covered([h for h in ALL if h != {3, 4}], [B1, B2]),
              'B_1 and B_2 are invariant': set(swap(B1, 2, 3)) == set(B1) and set(swap(B2, 3, 4)) == set(B2),
-             'the ends after B_1': set(B[0]) == set(B1) and B[2] == B[3] and covered(B1, [B[1], B[2]]) and set(A[2]) | set(A[3]) <= set(A[1]),
+             'the ends after B_1': set(B[0]) == set(B1) and B[2] == B[3] and covered(B1, [B[1], B[2]]) and set(B[1]) | set(B[2]) <= set(B1) and set(A[2]) | set(A[3]) <= set(A[1]),
              'Alice after B_1': covered(occurring(ALL, B1), [A[0], A[1], swap(A[1], 2, 3)]),
              'Bob, second row': covered(occurring(B1, A[1]), [B[1], B[2]]), 'Alice, rows three and four': covered(occurring(A[1], B[2]), [A[2], A[3]]),
              'the ends after B_2': set(B[4]) | set(B[5]) <= set(B2) and A[6] == A[7] and set(A[5]) | set(A[6]) <= set(A[4]) and set(B[6]) | set(B[7]) <= set(B[5]),
